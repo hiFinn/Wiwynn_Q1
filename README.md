@@ -208,7 +208,7 @@ docker compose down
 
 `.env` 的 `PORT` 控制 Compose 的主機連接埠；本機 Uvicorn 則須同步調整 `--port`。容器內仍使用 8000。預設容器為 CPU 版，沒有宣稱 CUDA 容器支援已驗證。
 
-**Docker 已在 GitHub Actions 的 Linux CPU 環境完成實際建置、非 root 啟動與端到端推論驗證。** 容器使用官方權重，對開發圖取得兩隻動物、四眼及三項距離；登入、JSON／CSV 一致性與疊圖尺寸亦通過。[CI 驗證紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47255728460)。本機 Windows 沒有 Docker；遠端測試以 `docker run` 啟動，Compose 指令另外提供於上方。
+**修復後 Docker 已在 GitHub Actions 的 Linux CPU 環境完成實際建置、非 root 啟動與端到端推論驗證。** 容器使用官方權重，對開發圖取得兩隻動物、四眼及三項距離，並通過新版 `complete` 與完整性欄位檢查；登入、JSON／CSV 一致性與疊圖尺寸亦通過。[本次 CI 驗證紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47288527080)。本機 Windows 沒有 Docker；遠端測試以 `docker run` 啟動，Compose 指令另外提供於上方。
 
 ## 資料、CSV 與授權來源
 
@@ -232,7 +232,9 @@ node --test tests/test_ui.cjs
 
 修復後本機驗證：**167 項 pytest 及 20 項子測試通過、7 項前端回歸通過**，Ruff 與依賴檢查通過。兩張圖片的 GPU 真實重跑分別回傳 `complete`、`insufficient_animals`；所有遮罩與原數值完全一致。[狀態修復回歸摘要](results/status_fix/regression_summary.json)。前端測試需安裝 Node.js；Python 服務本身不依賴 Node.js。
 
-[GitHub Actions 設定](.github/workflows/ci.yml) 包含 CPU 測試、前端狀態回歸及 Docker 真實模型推論，使用開發圖 555705。[首次交付驗證紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47255728460) 驗證的是修復前程式 [`0605f3c`](https://github.com/hiFinn/Wiwynn_Q1/commit/0605f3c09d1fa0fb28bbba04e17aa359fffc890b)；本次修復的遠端驗證將於提交後另記。詳細環境、數值與驗證界線見 [成果報告](docs/results.md)。
+[GitHub Actions 設定](.github/workflows/ci.yml) 包含 CPU 測試、前端狀態回歸及 Docker 真實模型推論，使用開發圖 555705。[本次修復驗證紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47288527080) 的兩項工作均成功：167 項 Python 測試、20 項子測試、7 項前端回歸、Ruff、依賴檢查，以及 Docker 完整推論。驗證的程式版本為 [`f3122c7`](https://github.com/hiFinn/Wiwynn_Q1/commit/f3122c779bd156d4139c104d2ed1d7849c5fabbb)，後續提交只補充本段驗證文件。
+
+已另從 Git 封裝並解壓完整專案 ZIP，確認包含 90 個提交檔案、不含虛擬環境／權重／真實 `.env`；解壓後不靠 Git 或網路即可重新評估兩張已保存結果，數值與原報告一致。詳細環境、數值與驗證界線見 [成果報告](docs/results.md)。
 
 ## 專案目錄
 

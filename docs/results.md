@@ -156,6 +156,10 @@ d22522d4453e979884f7d05e8837d6ea45f697aa312f9a687b1d0c4b76cdfcfa
 
 本機 API 已實測開發圖完整推論、匿名／錯帳密拒絕、OpenAPI、JSON／CSV／PNG 輸出；333772 以 multipart 上傳後回傳 `insufficient_animals`，下載 JSON 與回應一致。真實瀏覽器亦確認開發圖顯示「量測項目齊全」、三項數值及準確度未驗證提示。
 
+[修復版 CI Run 47288527080](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47288527080) 已成功驗證程式 commit [`f3122c7`](https://github.com/hiFinn/Wiwynn_Q1/commit/f3122c779bd156d4139c104d2ed1d7849c5fabbb)：Linux CPU 的 167 項測試、20 項子測試、7 項前端回歸、Ruff 與依賴檢查皆通過。Docker 實際建置、啟動並完成官方權重推論，取得 2 隻動物、4 眼、3 項距離，且服務回傳 `complete`、`requirements_met=true`、`accuracy_verified=false`。Smoke 摘要的 `status=ok` 表示工程檢查通過，與服務的完成狀態欄位不同。後續提交只補上驗證文件。
+
+另已解壓 Git 產生的完整 90 檔案 ZIP，確認不含 `.env`、Python 環境或權重，並從解壓目錄成功重評兩份歷史結果；這個重評過程不需要 Git 或網路。
+
 ## 首次交付的工程驗證紀錄
 
 | 項目 | 本次狀態 |
