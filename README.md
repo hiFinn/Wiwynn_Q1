@@ -192,7 +192,7 @@ docker compose down
 
 `.env` 的 `PORT` 控制 Compose 的主機連接埠；本機 Uvicorn 則須同步調整 `--port`。容器內仍使用 8000。預設容器為 CPU 版，沒有宣稱 CUDA 容器支援已驗證。
 
-**Docker 建置與啟動尚未在本次本機環境執行，原因是沒有 Docker executable／daemon。** 上述為交付的部署設定；本機 CPU 真實模型推論已另行驗證，不等於容器端到端驗證。
+**Docker 已在 GitHub Actions 的 Linux CPU 環境完成實際建置、非 root 啟動與端到端推論驗證。** 容器使用官方權重，對開發圖取得兩隻動物、四眼及三項距離；登入、JSON／CSV 一致性與疊圖尺寸亦通過。[CI 驗證紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47255728460)。本機 Windows 沒有 Docker；遠端測試以 `docker run` 啟動，Compose 指令另外提供於上方。
 
 ## 資料、CSV 與授權來源
 
@@ -215,7 +215,7 @@ python -m ruff check src tests scripts
 
 本次本機驗證：**131 項 pytest 及 13 項子測試通過**，Ruff 檢查通過。真實瀏覽器開發範例操作已成功；HTTP 登入拒絕／成功、OpenAPI 與 JSON／PNG／CSV 下載已實測。CPU 真實推論亦完成開發圖三項距離，MAE 為 0.2513 px。詳細環境、數值與驗證界線見 [成果報告](docs/results.md)。
 
-[GitHub Actions 設定](.github/workflows/ci.yml) 包含 CPU 測試及 Docker 真實模型推論，使用開發圖 555705；遠端執行狀態見 [Actions](https://github.com/hiFinn/Wiwynn_Q1/actions)。已提供設定不代表 CI 或 Docker 已通過。
+[GitHub Actions 設定](.github/workflows/ci.yml) 包含 CPU 測試及 Docker 真實模型推論，使用開發圖 555705。[2026-12-04 驗證紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47255728460) 的兩項工作均通過：Linux CPU 的 131 項測試及 13 項子測試、Ruff、套件依賴檢查，以及 Docker 完整推論。被驗證的程式版本為 [`0605f3c`](https://github.com/hiFinn/Wiwynn_Q1/commit/0605f3c09d1fa0fb28bbba04e17aa359fffc890b)；後續提交僅補充文件與公式排版。
 
 ## 專案目錄
 

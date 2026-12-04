@@ -133,20 +133,22 @@ d22522d4453e979884f7d05e8837d6ea45f697aa312f9a687b1d0c4b76cdfcfa
 
 保留圖的 GPU `pipeline.predict` 耗時為 0.9705 s。計時範圍不包含模型初始化、下載、PNG／CSV 輸出或 HTTP 傳輸，並非端到端延遲，也不是多次重複效能基準。CPU／GPU 精度差異可能造成邊界像素與浮點數的細微差異。
 
-CPU smoke 為本機部署可行性驗證；正式隨專案提供的基準結果位於 `results/development/` 與 `results/held_out/`。可依 README 的 `--device cpu` 指令重新取得 CPU 結果。CPU 推論成功不等於 Docker 容器已經執行成功。
+上表 CPU smoke 為本機部署可行性驗證；正式隨專案提供的基準結果位於 `results/development/` 與 `results/held_out/`。可依 README 的 `--device cpu` 指令重新取得 CPU 結果。Docker 另外在下述遠端 CI 完成實際建置及推論；上表耗時不代表 GitHub runner 的速度。
 
 ## 工程驗證與交付狀態
 
 | 項目 | 本次狀態 |
 |---|---|
-| pytest | 本機 131 項及 13 項子測試通過；Ruff 通過 |
+| pytest | 本機與 GitHub Linux CPU 均為 131 項及 13 項子測試通過；Ruff 通過 |
 | 真實開發圖 GPU 推論 | 完成兩隻貓、四眼與三項距離 |
 | 真實開發圖 CPU 推論 | 完成兩隻貓、四眼與三項距離 |
 | 真實網頁操作 | 開發範例成功完成分析與結果顯示 |
 | HTTP 檢查 | 未登入 401、正確登入 200；OpenAPI、JSON、PNG、CSV 成功回應 |
 | 保留圖模型驗證 | 已執行並保留失敗，未達完整示範目標 |
-| Docker | 提供 Dockerfile／Compose；本機缺少 Docker executable／daemon，未實際建置或啟動 |
-| CI | 本報告不以本機測試代替遠端 CI 執行結果 |
+| Docker | GitHub Actions 實際建置、非 root 帳號啟動、CPU 官方權重推論通過；本機 Windows 沒有 Docker |
+| CI | [Run 47255728460](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47255728460) 兩項工作均成功 |
+
+CI 於 2026-12-04 驗證程式 commit `0605f3c09d1fa0fb28bbba04e17aa359fffc890b`。Docker job 的實際摘要為 `{"status":"ok","sample_id":"555705","animals":2,"eyes":4,"measurements":3}`；它另驗證匿名／錯帳密拒絕、OpenAPI、原圖身分、遮罩質心距離的獨立重算、JSON／CSV 一致與 PNG 尺寸。CI 不載入保留圖，也不以這些工程檢查宣稱新的模型準確率。容器由 `docker run` 啟動；Compose 設定已提供，但本次未另外執行 Compose。後續提交只補充驗證文件與公式排版。
 
 ## 適用限制
 
