@@ -100,6 +100,24 @@ curl --fail --user 'demo:change-me-local' \
 {
   "job_id": "550e8400-e29b-41d4-a716-446655440000",
   "result": {
+    "schema_version": "1.1",
+    "status": "no_supported_animals",
+    "completion": {
+      "requirements_met": false,
+      "minimum_animals": 2,
+      "detected_animals": 0,
+      "measurable_animals": 0,
+      "available_right_eye_pairs": 0,
+      "missing_requirements": ["insufficient_animals", "no_valid_right_eye_pair"],
+      "scope": "detected_instances_only",
+      "accuracy_verified": false
+    },
+    "warnings": [
+      "目前偵測到 0 隻動物；題目至少需要 2 隻。",
+      "目前沒有有效的跨動物右眼距離；至少需要 1 對。",
+      "完成狀態僅表示已偵測動物的必要量測項目齊全，不代表分割或量測準確；本次分析未驗證準確度。",
+      "此判定僅涵蓋已偵測的動物；是否仍有未偵測動物未知。"
+    ],
     "image": {"width": 640, "height": 371},
     "model_info": {},
     "animals": [],
@@ -123,6 +141,10 @@ curl --fail --user 'demo:change-me-local' \
 
 | 欄位 | 意義 |
 |---|---|
+| `result.schema_version` | 新分析結果為 `1.1`；保存的歷史結果可能為 `1.0` |
+| `result.status` | 必要量測項目是否齊全，定義見下表；不是準確度判定 |
+| `result.completion` | 完成條件、已偵測實例數及缺失項目；僅涵蓋已偵測實例 |
+| `result.warnings` | 中文警示陣列，包含缺失條件、未驗證準確度與可能仍有漏檢的限制 |
 | `result.image.width / height` | 解碼後原圖尺寸；API 不縮放或自動套用 EXIF 旋轉 |
 | `result.model_info` | 模型、權重與推論設定等可追溯資訊 |
 | `result.animals` | 每個辨識實例的 ID、類別、框、分數與左右眼資訊 |
@@ -132,6 +154,39 @@ curl --fail --user 'demo:change-me-local' \
 | `result.measurements.right_eye_pairs` | 不同動物之間的右眼距離，每個不重複配對一列 |
 | `result.measurements.coverage` | 已偵測動物範圍內的可用量測數量／比例，不包含未偵測動物；以參考標註為分母的 coverage 見離線 `evaluation.json` |
 | `artifacts` | 本次結果的 HTTP 下載網址；這些網址需要驗證 |
+
+### 完成狀態（schema 1.1）
+
+HTTP `200` 只表示請求已處理並產生結果；請用 `result.status` 與 `result.completion.requirements_met` 判讀必要量測項目是否齊全。
+
+| `result.status` | 條件與介面顯示 |
+|---|---|
+| `complete` | 至少偵測 2 隻動物、每隻已偵測動物的雙眼距離皆可計算，且至少有 1 組有效跨動物右眼距離；顯示「量測項目齊全」 |
+| `insufficient_animals` | 僅偵測 1 隻動物；即使該動物雙眼距離可計算，也不能完成跨動物右眼量測 |
+| `no_supported_animals` | 沒有偵測到目前支援的動物 |
+| `partial` | 至少偵測 2 隻動物，但缺少必要量測項目；仍有至少一項雙眼或跨動物右眼距離可計算 |
+| `unmeasurable` | 至少偵測 2 隻動物，但沒有可用的雙眼或跨動物右眼距離 |
+
+判定會先處理動物數不足，所以只有一隻且雙眼也無法量測時仍為 `insufficient_animals`。完整條件要求至少一組跨動物右眼量測；每個實際配對的結果仍列於 `right_eye_pairs`。
+
+有效量測必須具有 `status=ok`、有限且非負的距離，以及有效的兩個眼部中心；跨動物配對也必須對應兩個不同的已偵測實例。同一配對不會重複計數。
+
+| `completion` 欄位 | 型別與意義 |
+|---|---|
+| `requirements_met` | Boolean；上述完整條件是否全部符合 |
+| `minimum_animals` | Integer，固定為 `2` |
+| `detected_animals` | Integer，已偵測動物數，並非圖片中已知真實動物數 |
+| `measurable_animals` | Integer，可計算雙眼距離的已偵測動物數 |
+| `available_right_eye_pairs` | Integer，有效的跨動物右眼配對數 |
+| `missing_requirements` | 未符合的條件代碼陣列；完整時為空陣列 |
+| `scope` | 固定為 `detected_instances_only` |
+| `accuracy_verified` | 固定為 `false`；推論服務未使用參考標註驗證準確度 |
+
+`missing_requirements` 依固定順序列出：`insufficient_animals`（少於 2 隻）、`missing_inter_eye_measurements`（任一已偵測動物缺少有效雙眼距離）、`no_valid_right_eye_pair`（沒有有效跨動物右眼距離）。
+
+**`complete` 代表量測項目齊全，不能解讀為分割正確或量測準確。** 完成判定及服務 coverage 只涵蓋已偵測實例，無法知道仍有多少動物被漏檢。對照人工覆核參考資料的準確度、漏檢與絕對 coverage，需另外執行離線評估。
+
+歷史 schema `1.0` 的 top-level `status=ok` 僅代表當時可計算數值，不等同新的 `complete`。API 可下載原始歷史結果，不會改寫它；介面若收到缺少完成資訊的舊結果，顯示「完整性未判定」。逐筆量測的 `status=ok / unavailable` 維持原有定義。
 
 每個 `measurements.animals[]` 包含：
 
@@ -146,7 +201,7 @@ curl --fail --user 'demo:change-me-local' \
 
 每個 `measurements.right_eye_pairs[]` 包含 `animal_a_id`、`animal_b_id`、`right_eye_distance_px`、`right_eye_distance_physical`、`physical_unit`、`status` 與 `reason`。
 
-眼睛缺失或分割失敗時，距離使用 `null`，並回傳原因；不會使用 `0` 假裝成功。偵測不到可量測動物也可能是有效的 `200` 分析結果，需查看各量測的狀態與 coverage。真正的零距離仍是合法數值。
+眼睛缺失或分割失敗時，距離使用 `null`，並回傳原因；不會使用 `0` 假裝成功。只有一隻動物時，`right_eye_pairs` 是空陣列，不建立虛構的第二隻動物或距離列。偵測不到可量測動物也可能是有效的 `200` 分析結果，需查看完成狀態、各量測狀態與 coverage。真正的零距離仍是合法數值。
 
 CSV 欄位為：
 

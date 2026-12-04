@@ -1,0 +1,29 @@
+{
+  "sam2_source_commit": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+  "models": [
+    {
+      "name": "maskrcnn_resnet50_fpn_coco",
+      "path": "maskrcnn_resnet50_fpn_coco.pth",
+      "url": "https://download.pytorch.org/models/maskrcnn_resnet50_fpn_coco-bf2d0c1e.pth",
+      "sha256_prefix": "bf2d0c1e",
+      "source": "https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.detection.maskrcnn_resnet50_fpn.html",
+      "sha256": "bf2d0c1efbc936eeee2bc95a48e80ebc86b891f61b0106485937fc29f9315fc0"
+    },
+    {
+      "name": "sam2.1_hiera_tiny",
+      "path": "sam2.1_hiera_tiny.pt",
+      "url": "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt",
+      "source": "https://github.com/facebookresearch/sam2",
+      "sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69"
+    },
+    {
+      "name": "rtmpose_m_ap10k",
+      "path": "rtmpose_ap10k/model.onnx",
+      "url": "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/rtmpose-m_simcc-ap10k_pt-aic-coco_210e-256x256-7a041aa1_20230206.zip",
+      "archive_sha256": "2d75445331cf2f21d6e164430f96ffa765cd874872965ae1736932dda03987f0",
+      "archive_member": "20230831/rtmpose_onnx/rtmpose-m_simcc-ap10k_pt-aic-coco_210e-256x256-7a041aa1_20230206/end2end.onnx",
+      "sha256": "1cfd1c86e0d9e5d5f95178bcd95ee9a4e8386a624cd3c57519f27ff58cac7f28",
+      "source": "https://github.com/open-mmlab/mmpose/tree/main/projects/rtmpose"
+    }
+  ]
+}

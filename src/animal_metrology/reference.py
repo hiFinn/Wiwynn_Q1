@@ -268,14 +268,17 @@ def verify_frozen_pipeline(
     result_metadata: Mapping[str, Any],
     freeze_path: str | Path,
     repository_root: str | Path,
+    manifest_path: str | Path | None = None,
 ) -> dict:
     """Check frozen configuration/source hashes before opening held-out labels.
 
     Required freeze fields: pipeline_config_path, pipeline_config_sha256, and
     nonempty source_files_sha256 mapping. When models_manifest_sha256 is present,
     configs/models.json is checked too. Prediction provenance must carry the
-    same pipeline_config_sha256. This verifies recorded artifacts and current
-    source files, not a cryptographic attestation of the model execution itself.
+    same pipeline_config_sha256. If data_manifest_sha256 is recorded, the data
+    manifest is also checked. ``repository_root`` can be a historical source
+    snapshot; pass the shared data manifest explicitly in that case. This
+    verifies artifacts, not a cryptographic attestation of model execution.
     """
     freeze_file, root = Path(freeze_path), Path(repository_root).resolve()
     if not freeze_file.is_file():
@@ -292,9 +295,81 @@ def verify_frozen_pipeline(
         _verify_digest(_contained_path(root, relative), digest)
     if "models_manifest_sha256" in frozen:
         _verify_digest(root / "configs/models.json", frozen["models_manifest_sha256"])
+    if "data_manifest_sha256" in frozen:
+        data_manifest = Path(manifest_path) if manifest_path else root / "data/manifest.json"
+        _verify_digest(data_manifest, frozen["data_manifest_sha256"])
     return {
         "freeze_file_sha256": sha256_file(freeze_file),
         "pipeline_config_sha256": frozen["pipeline_config_sha256"],
         "verified_source_file_count": len(sources),
         "models_manifest_verified": "models_manifest_sha256" in frozen,
+        "data_manifest_verified": "data_manifest_sha256" in frozen,
     }
+
+
+def verify_historical_run(
+    result_metadata: Mapping[str, Any],
+    prediction_dir: str | Path,
+    image_id: int,
+    source_root: str | Path,
+    repository_root: str | Path,
+    manifest_path: str | Path,
+) -> dict:
+    """Verify a frozen source snapshot and an exact originally saved run.
+
+    ``source_root/baseline.json`` records the original commit, freeze digest,
+    extra snapshot files, and result/NPZ/evaluation digests per image. The
+    snapshot freeze must also be byte-identical to the original repository
+    freeze. No image or label is opened here. Saved predictions may be copied
+    elsewhere, but their bytes must match the archived run; a later inference
+    cannot acquire the original held-out status merely by sharing config.
+    """
+    source_root, root = Path(source_root).resolve(), Path(repository_root).resolve()
+    directory = Path(prediction_dir)
+    baseline_path = source_root / "baseline.json"
+    baseline = _read_json(baseline_path)
+    if baseline.get("schema_version") != 1 or not baseline.get("baseline_id"):
+        raise ValueError("Unsupported or unnamed historical source snapshot.")
+    freeze_path = source_root / "configs/frozen_pipeline.json"
+    _verify_digest(freeze_path, baseline.get("freeze_sha256"))
+    _verify_digest(root / "configs/frozen_pipeline.json", baseline["freeze_sha256"])
+    frozen = _read_json(freeze_path)
+    required_sources = {
+        f"src/animal_metrology/{name}.py" for name in ("geometry", "evaluation", "reference")
+    }
+    if not required_sources.issubset(frozen.get("source_files_sha256", {})):
+        raise ValueError("Historical freeze must cover all executable evaluation modules.")
+    if "data_manifest_sha256" not in frozen:
+        raise ValueError("Historical freeze must record the shared data manifest SHA256.")
+    validation = verify_frozen_pipeline(result_metadata, freeze_path, source_root, manifest_path)
+    for relative, digest in baseline.get("additional_files_sha256", {}).items():
+        _verify_digest(_contained_path(source_root, relative), digest)
+    record = baseline.get("saved_runs", {}).get(str(image_id))
+    if not isinstance(record, dict):
+        raise ValueError("Image has no original saved run in this historical snapshot.")
+    _verify_digest(directory / "result.json", record.get("result_sha256"))
+    _verify_digest(directory / "masks.npz", record.get("masks_sha256"))
+    original_evaluation = _contained_path(root, record["prediction_path"]) / "evaluation.json"
+    _verify_digest(original_evaluation, record.get("evaluation_sha256"))
+    metadata = _read_json(original_evaluation).get("evaluation_metadata", {})
+    expected = {
+        "image_id": image_id,
+        "prediction_result_sha256": record["result_sha256"],
+        "prediction_masks_sha256": record["masks_sha256"],
+        "manifest_sha256": sha256_file(manifest_path),
+        "pipeline_config_sha256": result_metadata.get("pipeline_config_sha256"),
+    }
+    if any(metadata.get(key) != value for key, value in expected.items()):
+        raise ValueError("Original evaluation provenance disagrees with the saved run.")
+    validation.update(
+        {
+            "baseline_id": baseline["baseline_id"],
+            "baseline_manifest_sha256": sha256_file(baseline_path),
+            "source_commit": baseline.get("source_commit"),
+            "original_evaluation_sha256": record["evaluation_sha256"],
+            "saved_prediction_hashes_verified": True,
+            "historical_re_evaluation": True,
+            "new_blind_test": False,
+        }
+    )
+    return validation

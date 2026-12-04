@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "baseline_id": "frozen_v1",
+  "source_commit": "02e7b2142e5be715306f6d1db530ba4883e78ad5",
+  "purpose": "Historical re-evaluation of the original saved runs; not a new blind test and not model inference.",
+  "freeze_sha256": "0d3e32eee40f3418863c528ac7372cae84c9cb75683bce8f23a91f9ec86cea51",
+  "additional_files_sha256": {
+    "src/animal_metrology/__init__.py": "6bd1a3a97f52e3bcb74d8960911ffa665634d69e79b0223ec99daf05fc9de517"
+  },
+  "saved_runs": {
+    "333772": {
+      "masks_sha256": "0e5c18e63966ee38f263116c893b52bae2e1363c4a939d87bb3af02cb74787e5",
+      "evaluation_sha256": "09fba7971e736b1c8f9b14932316930edd5591cb2a62cc9ae249e8c1d7ae3219",
+      "result_sha256": "5d58cc50217b3ee17aa4c2ad29fae0553b652b6a4139a75efb9e3d8696604dc1",
+      "prediction_path": "results/held_out/333772"
+    },
+    "555705": {
+      "masks_sha256": "b165e8c0d296dbc9b02297f16aab595aed3b3543d4218c05fd2deac40530d2d9",
+      "evaluation_sha256": "bfa75edac259841c522d7ee3582beb4cf4f4d67caafcdc8d5ac8ecb6df4ae20e",
+      "result_sha256": "7103314e8df16ae7b2a8f1030d252b55b90649931027a176896ee02ab593d9ba",
+      "prediction_path": "results/development/555705"
+    }
+  }
+}

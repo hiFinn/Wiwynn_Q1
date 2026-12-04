@@ -44,7 +44,8 @@
         <div id="empty-state" class="empty-state"><div class="empty-mark" aria-hidden="true"><span></span><span></span><i></i></div><h3>準備好你的第一張圖片</h3><p>完成分析後，這裡會顯示動物輪廓、眼部遮罩與量測線。</p></div>
         <div id="busy-state" class="busy-state" hidden><div class="spinner" aria-hidden="true"></div><h3>正在分析圖片</h3><p>第一次執行會載入模型，請稍候。</p></div>
         <div id="result-content" hidden>
-          <div class="summary-strip"><div><span class="metric-label">辨識動物</span><strong id="animal-count">—</strong></div><div><span class="metric-label">雙眼可量測</span><strong id="measurable-count">—</strong></div><div><span class="metric-label">量測單位</span><strong class="unit-value">px</strong></div></div>
+          <div id="completion-summary" class="completion-summary" role="status" aria-live="polite"><strong id="completion-label"></strong><p id="completion-detail"></p><p class="accuracy-note">數值已計算不等於準確。本次分析未驗證準確度，且只涵蓋已偵測動物；是否仍有漏檢動物未知。</p></div>
+          <div class="summary-strip"><div><span class="metric-label">已偵測動物</span><strong id="animal-count">—</strong></div><div><span class="metric-label">雙眼距離已計算</span><strong id="measurable-count">—</strong></div><div><span class="metric-label">量測單位</span><strong class="unit-value">px</strong></div></div>
           <div class="overlay-frame"><img id="result-image" alt="動物輪廓、眼部遮罩與距離量測線疊圖"></div>
           <div class="result-actions"><a id="download-image" class="secondary-button" download="overlay.png">下載結果圖</a><a id="download-csv" class="secondary-button">下載 CSV</a><a id="download-json" class="secondary-button">下載 JSON</a></div>
           <div class="measurements-heading"><h3>距離明細</h3><span>原圖座標 · 眼部遮罩質心</span></div>

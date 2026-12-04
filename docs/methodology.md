@@ -102,6 +102,21 @@ $$
 
 評估指令只讀取已完成的 `result.json` 與 `masks.npz`，不載入模型或產生新預測。它將結果中的 `image_rgb_sha256` 與原圖解碼後的 RGB bytes 核對；這與 JPEG 檔案本身的 SHA256 不同。NPZ 一律以 `allow_pickle=False` 載入，所有遮罩尺寸必須與原圖一致。
 
-對保留圖執行評估前，必須明確加上 `--allow-heldout`，並有 `configs/frozen_pipeline.json`。在打開保留圖的影像或標註前，指令先核對目前設定、預測紀錄的設定 SHA256、凍結的來源程式檔雜湊，以及紀錄中的模型清單雜湊。這可檢查檔案與流程一致性，但不等同於對推論執行過程的密碼學證明。
+對原始保留結果執行重評前，必須明確加上 `--allow-heldout`。原始 `configs/frozen_pipeline.json` 與 `results/` 中的預測、評估均保留，不因後續服務狀態修正而更新。程式先核對歷史來源快照中的設定、原始 freeze、八個來源檔案、模型清單、共用 data manifest 及已保存 result／NPZ／evaluation 的 SHA256，再打開影像與標註。這可檢查檔案與流程一致性，但不等同於對推論執行過程的密碼學證明。
+
+### 歷史版本與離線重評
+
+`baselines/frozen_v1/` 保存直接由原提交匯出的八個凍結來源檔案、套件初始化檔及三個原始設定檔。原始來源的位元組逐一符合原 freeze，沒有重新產生 freeze 來容納新程式。新增的 `baseline.json` 是**事後建立的歷史保存清單**，記錄來源 commit 與既有結果雜湊，不是新的測試前預先登記。
+
+現行評估入口會為原始兩份結果自動選用此快照，也可明確指定：
+
+```bash
+python scripts/evaluate.py --prediction-dir results/development/555705 --image-id 555705 --source-root baselines/frozen_v1 --output outputs/rechecked-development.json
+python scripts/evaluate.py --prediction-dir results/held_out/333772 --image-id 333772 --allow-heldout --source-root baselines/frozen_v1 --output outputs/rechecked-held-out.json
+```
+
+校驗通過後，評估在獨立套件命名空間載入快照中的 geometry、reference、evaluation；不使用現行版本的量測／評估實作，不載入模型、不執行推論。原始照片、標註與結果共用專案既有檔案，不另外複製。取得完整專案 ZIP 並備妥 NumPy、Pillow 的 Python 環境後即可離線重評，不需要 Git、模型權重或網路。新報告另記錄歷史來源、CLI 雜湊及 `historical_re_evaluation=true`、`new_blind_test=false`；量測指標應與原報告一致，追溯資訊則反映這次重評。
+
+結果或遮罩檔只要與原保存紀錄不同，就不能通過歷史身分檢查，即使使用相同模型設定。修改來源快照、原 freeze、資料清單或原評估紀錄同樣會被拒絕。輸出必須寫到 `outputs/` 等新位置，不能覆寫保留的 `results/` 或 `baselines/`。新的開發圖推論可使用現行評估程式；已經看過的保留圖若再推論，屬於**已知案例回歸**，不能重新命名為新的盲測，也不接續寫入原始凍結成績。
 
 兩張圖片只支持端到端示範與個案誤差分析，無法證明不同物種、角度、遮擋、光線或拍攝設備下的泛化能力。第二張眼部尤其小，少量像素的邊界差異就可能明顯改變 IoU 或質心。正式數據以各次實際執行的評估 JSON 與逐筆輸出為準，不以模型原論文的成績替代本專案量測。

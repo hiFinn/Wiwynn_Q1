@@ -1,0 +1,397 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Regression of schema 1.1 completion reporting; no model or threshold changes",
+  "started_at_utc": "2026-12-04T07:11:47.489937+00:00",
+  "protocol": {
+    "image_order": [
+      "555705",
+      "333772"
+    ],
+    "device": "cuda",
+    "333772_role": "previously observed failure regression, not a new blind test",
+    "ground_truth_used_for_inference": false,
+    "accuracy_re_evaluated": false,
+    "matching_for_baseline_comparison": "existing animal ids and mask keys"
+  },
+  "runtime": {
+    "python": "3.12.13",
+    "torch": "2.6.0+cu124",
+    "cuda_available": true,
+    "device": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "packages": {
+      "torchvision": "0.21.0+cu124",
+      "numpy": "2.5.4",
+      "Pillow": "12.3.0",
+      "onnxruntime": "1.32.0",
+      "opencv-python-headless": "4.14.0.94",
+      "sam-2": "1.0"
+    }
+  },
+  "protected_source_sha256": {
+    "src/animal_metrology/pipeline.py": "0c59bfb66779b38fc5e1204c47ccf43abac94c0d153f1b39fffb14b6244581e4",
+    "src/animal_metrology/pose.py": "c9a8d4627d908f89502146b917b9add58f7e7867d1a846ebebbfc680697781fd",
+    "src/animal_metrology/geometry.py": "36b54fab7e4d1f53bd1f0c95aa1adb684cd985594daec956ba31cab7a053bbc4",
+    "configs/pipeline.json": "d22522d4453e979884f7d05e8837d6ea45f697aa312f9a687b1d0c4b76cdfcfa",
+    "configs/models.json": "16299a0d8ca41ac137c21d8b34e3b1b8e6cac102ee5527f39380c763b39af641",
+    "configs/frozen_pipeline.json": "0d3e32eee40f3418863c528ac7372cae84c9cb75683bce8f23a91f9ec86cea51"
+  },
+  "baseline_artifact_sha256": {
+    "results/development/555705/evaluation.json": "bfa75edac259841c522d7ee3582beb4cf4f4d67caafcdc8d5ac8ecb6df4ae20e",
+    "results/development/555705/masks.npz": "b165e8c0d296dbc9b02297f16aab595aed3b3543d4218c05fd2deac40530d2d9",
+    "results/development/555705/measurements.csv": "68cc7a1557f908d13169b2d7cf6389a58ddb2e1d9acc67996003e0ef15d8675f",
+    "results/development/555705/overlay.png": "6fe9ee338b41e10c26b9242fa86cbeb96821df970001b9b7feb8e037714f128c",
+    "results/development/555705/result.json": "7103314e8df16ae7b2a8f1030d252b55b90649931027a176896ee02ab593d9ba",
+    "results/development/555705/masks/animal_1_body.png": "f12c5ddbe0d13a74630089de4695370a8491a497d226a52b8f3d75b1e6f46316",
+    "results/development/555705/masks/animal_1_left.png": "cf58fbe054f236013309e5d48a07ad61fdda5bac22c089e914c187d3b6d21aa0",
+    "results/development/555705/masks/animal_1_right.png": "d50da9d1ff9150c9269b89c87505487ee021ea235f116a69d7ed8c56e730b2f0",
+    "results/development/555705/masks/animal_2_body.png": "29b28e3d9fdb92eabb1161f1792c82c1a157bfa51f32033f75efb1d7a34343a0",
+    "results/development/555705/masks/animal_2_left.png": "f0234c0c1774fffc079ce347694e4f13b82e48615fa48fb9970a4edef4d91e4c",
+    "results/development/555705/masks/animal_2_right.png": "8baa964304e87a1b9fee3947adfdebf49923e2da9822110a210c705ef0038e6b",
+    "results/held_out/333772/evaluation.json": "09fba7971e736b1c8f9b14932316930edd5591cb2a62cc9ae249e8c1d7ae3219",
+    "results/held_out/333772/masks.npz": "0e5c18e63966ee38f263116c893b52bae2e1363c4a939d87bb3af02cb74787e5",
+    "results/held_out/333772/measurements.csv": "a1692e4f7e83067184b1e9f7b643c385e92277a997d715d35c78e5e89c8a1766",
+    "results/held_out/333772/overlay.png": "94ed45351552d78ef308fb1b41b820a3624b9286ba081cd9a5e2852028adc90c",
+    "results/held_out/333772/result.json": "5d58cc50217b3ee17aa4c2ad29fae0553b652b6a4139a75efb9e3d8696604dc1",
+    "results/held_out/333772/masks/animal_1_body.png": "17cbc0b50c9e28b7685f673b307de5abb828e30add881ae9bd84d7d80b1b9bcf",
+    "results/held_out/333772/masks/animal_1_left.png": "f2013f3e40dfef8766b1869aa62fc673f446e8b8961e5faa99318040bd2ba0b0",
+    "results/held_out/333772/masks/animal_1_right.png": "9be9760902014a52648259f154d8aa18f51dd389d54f7c4aec13f734af7ebe08"
+  },
+  "images": [
+    {
+      "image_id": "555705",
+      "role": "development",
+      "baseline_path": "results/development/555705",
+      "current_path": "outputs/status-fix-20261204/555705",
+      "baseline_schema_version": "1.0",
+      "baseline_status": "ok",
+      "current_schema_version": "1.1",
+      "current_status": "complete",
+      "completion": {
+        "requirements_met": true,
+        "minimum_animals": 2,
+        "detected_animals": 2,
+        "measurable_animals": 2,
+        "available_right_eye_pairs": 1,
+        "missing_requirements": [],
+        "scope": "detected_instances_only",
+        "accuracy_verified": false
+      },
+      "warnings": [
+        "完成狀態僅表示已偵測動物的必要量測項目齊全，不代表分割或量測準確；本次分析未驗證準確度。",
+        "此判定僅涵蓋已偵測的動物；是否仍有未偵測動物未知。"
+      ],
+      "baseline_animal_count": 2,
+      "current_animal_count": 2,
+      "same_input_rgb_sha256": true,
+      "same_pipeline_config_sha256": true,
+      "same_measurements": true,
+      "all_masks_identical": true,
+      "all_centroids_identical": true,
+      "mask_comparisons": [
+        {
+          "key": "animal_1_body",
+          "identical": true,
+          "different_pixels": 0,
+          "iou": 1.0,
+          "baseline_area_px": 55751,
+          "current_area_px": 55751
+        },
+        {
+          "key": "animal_1_left",
+          "identical": true,
+          "different_pixels": 0,
+          "iou": 1.0,
+          "baseline_area_px": 162,
+          "current_area_px": 162
+        },
+        {
+          "key": "animal_1_right",
+          "identical": true,
+          "different_pixels": 0,
+          "iou": 1.0,
+          "baseline_area_px": 148,
+          "current_area_px": 148
+        },
+        {
+          "key": "animal_2_body",
+          "identical": true,
+          "different_pixels": 0,
+          "iou": 1.0,
+          "baseline_area_px": 49422,
+          "current_area_px": 49422
+        },
+        {
+          "key": "animal_2_left",
+          "identical": true,
+          "different_pixels": 0,
+          "iou": 1.0,
+          "baseline_area_px": 334,
+          "current_area_px": 334
+        },
+        {
+          "key": "animal_2_right",
+          "identical": true,
+          "different_pixels": 0,
+          "iou": 1.0,
+          "baseline_area_px": 259,
+          "current_area_px": 259
+        }
+      ],
+      "centroid_comparisons": [
+        {
+          "animal_id": "animal_1",
+          "side": "left",
+          "baseline_center_px": [
+            287.5432098765432,
+            142.17283950617283
+          ],
+          "current_center_px": [
+            287.5432098765432,
+            142.17283950617283
+          ],
+          "delta_px": 0.0,
+          "identical": true
+        },
+        {
+          "animal_id": "animal_1",
+          "side": "right",
+          "baseline_center_px": [
+            242.4189189189189,
+            140.72972972972974
+          ],
+          "current_center_px": [
+            242.4189189189189,
+            140.72972972972974
+          ],
+          "delta_px": 0.0,
+          "identical": true
+        },
+        {
+          "animal_id": "animal_2",
+          "side": "left",
+          "baseline_center_px": [
+            400.9011976047904,
+            114.7005988023952
+          ],
+          "current_center_px": [
+            400.9011976047904,
+            114.7005988023952
+          ],
+          "delta_px": 0.0,
+          "identical": true
+        },
+        {
+          "animal_id": "animal_2",
+          "side": "right",
+          "baseline_center_px": [
+            350.27799227799227,
+            110.67567567567568
+          ],
+          "current_center_px": [
+            350.27799227799227,
+            110.67567567567568
+          ],
+          "delta_px": 0.0,
+          "identical": true
+        }
+      ],
+      "current_measurements": {
+        "coordinate_space": "original_image_pixels",
+        "calibration": null,
+        "animals": [
+          {
+            "animal_id": "animal_1",
+            "left_eye_center": [
+              287.5432098765432,
+              142.17283950617283
+            ],
+            "right_eye_center": [
+              242.4189189189189,
+              140.72972972972974
+            ],
+            "inter_eye_distance_px": 45.14736094452474,
+            "inter_eye_distance_physical": null,
+            "physical_unit": null,
+            "status": "ok",
+            "reason": null
+          },
+          {
+            "animal_id": "animal_2",
+            "left_eye_center": [
+              400.9011976047904,
+              114.7005988023952
+            ],
+            "right_eye_center": [
+              350.27799227799227,
+              110.67567567567568
+            ],
+            "inter_eye_distance_px": 50.78295898955835,
+            "inter_eye_distance_physical": null,
+            "physical_unit": null,
+            "status": "ok",
+            "reason": null
+          }
+        ],
+        "right_eye_pairs": [
+          {
+            "animal_a_id": "animal_1",
+            "animal_b_id": "animal_2",
+            "right_eye_distance_px": 111.96796805766358,
+            "right_eye_distance_physical": null,
+            "physical_unit": null,
+            "status": "ok",
+            "reason": null
+          }
+        ],
+        "coverage": {
+          "inter_eye": {
+            "available": 2,
+            "expected": 2,
+            "fraction": 1.0
+          },
+          "cross_animal_right_eye": {
+            "available": 1,
+            "expected": 1,
+            "fraction": 1.0
+          }
+        }
+      },
+      "inference_seconds": 2.2140893999999207,
+      "analysis_seconds": 2.3261907999999494
+    },
+    {
+      "image_id": "333772",
+      "role": "known_failure_regression",
+      "baseline_path": "results/held_out/333772",
+      "current_path": "outputs/status-fix-20261204/333772",
+      "baseline_schema_version": "1.0",
+      "baseline_status": "ok",
+      "current_schema_version": "1.1",
+      "current_status": "insufficient_animals",
+      "completion": {
+        "requirements_met": false,
+        "minimum_animals": 2,
+        "detected_animals": 1,
+        "measurable_animals": 1,
+        "available_right_eye_pairs": 0,
+        "missing_requirements": [
+          "insufficient_animals",
+          "no_valid_right_eye_pair"
+        ],
+        "scope": "detected_instances_only",
+        "accuracy_verified": false
+      },
+      "warnings": [
+        "目前偵測到 1 隻動物；題目至少需要 2 隻。",
+        "目前沒有有效的跨動物右眼距離；至少需要 1 對。",
+        "完成狀態僅表示已偵測動物的必要量測項目齊全，不代表分割或量測準確；本次分析未驗證準確度。",
+        "此判定僅涵蓋已偵測的動物；是否仍有未偵測動物未知。"
+      ],
+      "baseline_animal_count": 1,
+      "current_animal_count": 1,
+      "same_input_rgb_sha256": true,
+      "same_pipeline_config_sha256": true,
+      "same_measurements": true,
+      "all_masks_identical": true,
+      "all_centroids_identical": true,
+      "mask_comparisons": [
+        {
+          "key": "animal_1_body",
+          "identical": true,
+          "different_pixels": 0,
+          "iou": 1.0,
+          "baseline_area_px": 43514,
+          "current_area_px": 43514
+        },
+        {
+          "key": "animal_1_left",
+          "identical": true,
+          "different_pixels": 0,
+          "iou": 1.0,
+          "baseline_area_px": 99,
+          "current_area_px": 99
+        },
+        {
+          "key": "animal_1_right",
+          "identical": true,
+          "different_pixels": 0,
+          "iou": 1.0,
+          "baseline_area_px": 273,
+          "current_area_px": 273
+        }
+      ],
+      "centroid_comparisons": [
+        {
+          "animal_id": "animal_1",
+          "side": "left",
+          "baseline_center_px": [
+            229.5252525252525,
+            292.5050505050505
+          ],
+          "current_center_px": [
+            229.5252525252525,
+            292.5050505050505
+          ],
+          "delta_px": 0.0,
+          "identical": true
+        },
+        {
+          "animal_id": "animal_1",
+          "side": "right",
+          "baseline_center_px": [
+            197.97802197802199,
+            284.54945054945057
+          ],
+          "current_center_px": [
+            197.97802197802199,
+            284.54945054945057
+          ],
+          "delta_px": 0.0,
+          "identical": true
+        }
+      ],
+      "current_measurements": {
+        "coordinate_space": "original_image_pixels",
+        "calibration": null,
+        "animals": [
+          {
+            "animal_id": "animal_1",
+            "left_eye_center": [
+              229.5252525252525,
+              292.5050505050505
+            ],
+            "right_eye_center": [
+              197.97802197802199,
+              284.54945054945057
+            ],
+            "inter_eye_distance_px": 32.53489397329668,
+            "inter_eye_distance_physical": null,
+            "physical_unit": null,
+            "status": "ok",
+            "reason": null
+          }
+        ],
+        "right_eye_pairs": [],
+        "coverage": {
+          "inter_eye": {
+            "available": 1,
+            "expected": 1,
+            "fraction": 1.0
+          },
+          "cross_animal_right_eye": {
+            "available": 0,
+            "expected": 0,
+            "fraction": null
+          }
+        }
+      },
+      "inference_seconds": 0.24806360000002314,
+      "analysis_seconds": 0.32391299999972034
+    }
+  ],
+  "baseline_artifacts_unchanged": true,
+  "protected_sources_unchanged": true,
+  "all_predictions_unchanged_from_baseline": true,
+  "finished_at_utc": "2026-12-04T07:12:15.120956+00:00",
+  "artifact_note": "The current_path entries identify local rerun directories under ignored outputs/; original baseline artifacts are included. Regenerate using the documented CLI commands."
+}

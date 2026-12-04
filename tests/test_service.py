@@ -147,7 +147,14 @@ def test_analyze_exports_original_frame_masks_strict_json_and_pixel_hash(tmp_pat
         parse_constant=reject_non_json_constant,
     )
     assert result == saved
+    assert saved["schema_version"] == "1.1"
     assert saved["status"] == "partial" and saved["animal_count"] == 2
+    assert saved["completion"]["requirements_met"] is False
+    assert saved["completion"]["measurable_animals"] == 1
+    assert saved["completion"]["available_right_eye_pairs"] == 1
+    assert saved["completion"]["missing_requirements"] == ["missing_inter_eye_measurements"]
+    assert saved["completion"]["accuracy_verified"] is False
+    assert "未驗證準確度" in saved["warnings"][-2]
     assert saved["image"] == {"width": 100, "height": 80}
     assert saved["image_rgb_sha256"] == hashlib.sha256(rgb.tobytes()).hexdigest()
     assert saved["pipeline_config_sha256"] == "a" * 64
@@ -187,6 +194,11 @@ def test_analyze_no_animals_has_explicit_status_and_valid_empty_exports(tmp_path
     image = Image.new("RGB", (100, 80))
     result = service_without_weights([]).analyze(image, tmp_path)
     assert result["status"] == "no_supported_animals"
+    assert result["completion"]["requirements_met"] is False
+    assert result["completion"]["detected_animals"] == 0
+    assert result["completion"]["missing_requirements"] == [
+        "insufficient_animals", "no_valid_right_eye_pair",
+    ]
     assert result["animals"] == []
     assert result["measurements"]["coverage"]["inter_eye"]["fraction"] is None
     with np.load(tmp_path / "masks.npz", allow_pickle=False) as masks:
@@ -202,3 +214,43 @@ def test_analyze_cannot_persist_nonfinite_numbers_as_json(tmp_path):
     with pytest.raises(ValueError, match="JSON compliant"):
         service_without_weights(animals).analyze(Image.new("RGB", (100, 80)), tmp_path)
     assert not (tmp_path / "result.json").exists()
+
+
+def test_analyze_one_animal_with_both_eyes_is_insufficient_not_complete(tmp_path):
+    animals = animals_with_a_missing_left_eye()[:1]
+    result = service_without_weights(animals).analyze(Image.new("RGB", (100, 80)), tmp_path)
+    assert result["measurements"]["coverage"]["inter_eye"]["fraction"] == 1.0
+    assert result["status"] == "insufficient_animals"
+    assert result["completion"]["requirements_met"] is False
+    assert result["completion"]["measurable_animals"] == 1
+    assert result["completion"]["available_right_eye_pairs"] == 0
+    assert "至少需要 2 隻" in result["warnings"][0]
+    persisted = json.loads((tmp_path / "result.json").read_text(encoding="utf-8"))
+    assert persisted["completion"] == result["completion"]
+    assert persisted["warnings"] == result["warnings"]
+
+
+def test_analyze_two_complete_animals_still_does_not_claim_accuracy(tmp_path):
+    animals = animals_with_a_missing_left_eye()
+    animals[1]["eyes"]["left"] = dot(50, 20)
+    animals[1]["eye_details"]["left"].update(status="ok", reason=None)
+    result = service_without_weights(animals).analyze(Image.new("RGB", (100, 80)), tmp_path)
+    assert result["status"] == "complete"
+    assert result["completion"]["requirements_met"] is True
+    assert result["completion"]["measurable_animals"] == 2
+    assert result["completion"]["available_right_eye_pairs"] == 1
+    assert result["completion"]["missing_requirements"] == []
+    assert result["completion"]["scope"] == "detected_instances_only"
+    assert result["completion"]["accuracy_verified"] is False
+    assert len(result["warnings"]) == 2
+
+
+def test_analyze_right_pair_without_any_inter_eye_distance_is_partial(tmp_path):
+    animals = animals_with_a_missing_left_eye()
+    animals[0]["eyes"]["left"] = None
+    animals[0]["eye_details"]["left"].update(status="unmeasurable", reason="no_valid_eye_mask")
+    result = service_without_weights(animals).analyze(Image.new("RGB", (100, 80)), tmp_path)
+    assert result["status"] == "partial"
+    assert result["completion"]["measurable_animals"] == 0
+    assert result["completion"]["available_right_eye_pairs"] == 1
+    assert result["completion"]["requirements_met"] is False

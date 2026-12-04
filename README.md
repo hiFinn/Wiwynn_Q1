@@ -49,7 +49,20 @@ git clone https://github.com/hiFinn/Wiwynn_Q1.git
 cd Wiwynn_Q1
 ```
 
-### Windows PowerShell：CPU
+### Windows PowerShell：專案專用 Python（建議）
+
+先安裝 [uv](https://docs.astral.sh/uv/getting-started/installation/) 與 Git，再執行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup.ps1 -Device cpu
+powershell -ExecutionPolicy Bypass -File scripts/start.ps1
+```
+
+有相容 NVIDIA 驅動時，把 `-Device cpu` 改成 `-Device cuda124`。腳本將固定的 Python 3.12.13 安裝到專案 `.python/`，建立 `.venv/`、安裝套件與測試工具、驗證模型雜湊，並在缺少 `.env` 時從範本建立。它不修改系統 Python、登錄檔或既有 `.env`；若原虛擬環境依賴已消失的 Python，會先移至 `.cache/venv-backup-*` 再重建。上述執行原則只作用於當次 PowerShell 程序。
+
+2026-12-04 已用此方式修復本機環境，避免依賴桌面程式會隨更新變動的內附 Python。`.python/`、`.venv/`、快取與帳密均不納入 Git。啟動指令可加 `-Port 8766` 更換埠號。
+
+### Windows PowerShell：手動安裝 CPU
 
 若已取得專案資料夾，可直接從建立虛擬環境開始。指令使用完整的虛擬環境 Python 路徑，不需變更 PowerShell 執行原則。
 
@@ -61,7 +74,7 @@ $env:SAM2_BUILD_CUDA = "0"
 .\.venv\Scripts\python.exe -m pip install --no-build-isolation -r requirements.txt
 .\.venv\Scripts\python.exe -m pip install --no-deps -e .
 .\.venv\Scripts\python.exe scripts/download_models.py
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 .\.venv\Scripts\python.exe -m uvicorn animal_metrology.api:app --env-file .env --host 127.0.0.1 --port 8765 --workers 1
 ```
 
@@ -79,7 +92,7 @@ python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://downl
 SAM2_BUILD_CUDA=0 python -m pip install --no-build-isolation -r requirements.txt
 python -m pip install --no-deps -e .
 python scripts/download_models.py
-cp .env.example .env
+test -f .env || cp .env.example .env
 python -m uvicorn animal_metrology.api:app --env-file .env --host 127.0.0.1 --port 8765 --workers 1
 ```
 
@@ -122,7 +135,9 @@ Windows 上傳範例：
 curl.exe --user "demo:change-me-local" --form "file=@data/images/000000555705.jpg;type=image/jpeg" http://127.0.0.1:8765/api/analyze --output response.json
 ```
 
-服務的 `status=ok` 表示成功產生數值，不代表模型一定正確。服務內的 coverage 以**已偵測實例**為分母；評估報告另外使用**參考標註中的真實實例／眼睛／距離**為分母，因此能反映漏檢。保留測試圖正好呈現兩者的差異。
+新版 schema 1.1 只有偵測到至少兩隻動物、每隻雙眼距離有效，且至少一組跨動物右眼距離有效時才回傳 `status=complete`（量測項目齊全）。其他狀態為 `insufficient_animals`、`partial`、`unmeasurable` 或 `no_supported_animals`；`completion` 與 `warnings` 說明缺漏。這不代表模型一定正確，`accuracy_verified` 固定為 `false`。
+
+服務內的 coverage 以**已偵測實例**為分母，無法自行證明沒有漏檢；評估報告另外使用**參考標註中的真實實例／眼睛／距離**為分母。原封存 schema 1.0 的 `status=ok` 沒有這個完整性判定，不應當作題目完成。
 
 ## CLI 推論與輸出
 
@@ -160,14 +175,15 @@ python scripts/evaluate.py --prediction-dir results/development/555705 --image-i
 python scripts/evaluate.py --prediction-dir results/held_out/333772 --image-id 333772 --output outputs/evaluation-held-out.json --allow-heldout
 ```
 
-若要重跑保留圖片的模型推論，保持 `configs/frozen_pipeline.json` 對應的程式與設定不變：
+兩條重評命令會自動使用 [原始程式快照](baselines/frozen_v1/README.md)，亦可明確指定 `--source-root baselines/frozen_v1`。快照保留原凍結來源及設定，評估另驗證原始預測、NPZ、資料 manifest 與標註雜湊；不需 Git 或網路，也不會因這次服務狀態修正而改寫歷史成績。
+
+若要檢查新版服務對保留圖的完成狀態，可執行：
 
 ```sh
-python -m animal_metrology.cli --image data/images/000000333772.jpg --output outputs/held-out-reproduction --device auto --config configs/pipeline.json
-python scripts/evaluate.py --prediction-dir outputs/held-out-reproduction --image-id 333772 --output outputs/held-out-reproduction/evaluation.json --allow-heldout
+python -m animal_metrology.cli --image data/images/000000333772.jpg --output outputs/known-failure-regression --device auto --config configs/pipeline.json
 ```
 
-保留評估會檢查原圖與標註、設定、模型清單及八個來源檔案的雜湊；本次另核對資料 manifest 與凍結紀錄一致。CPU FP32 與 GPU BF16 等執行精度可能造成細微差異，不能要求每個浮點數完全一致。保留圖表示本專案未用於調參，不保證上游預訓練模型從未看過該圖。任何後續模型改進需要新的開發資料與明確的測試規劃，不能根據這張保留圖反覆挑選設定，再把它當未使用的測試資料。
+這是已知失敗回歸，不是新的盲測；新輸出不可交給歷史重評流程冒充原凍結結果。CPU FP32 與 GPU BF16 等執行精度可能造成細微差異，不能要求每個浮點數完全一致。保留圖表示本專案未用於調參，不保證上游預訓練模型從未看過該圖。任何後續模型改進需要新的開發資料與明確的測試規劃，不能根據這張保留圖反覆挑選設定，再把它當未使用的測試資料。
 
 質心、歐氏距離、IoU、Dice、MAE、RMSE、相對誤差與 coverage 的公式及驗證細節見 [方法文件](docs/methodology.md)。本專案報告個案指標，沒有計算完整 COCO AP。
 
@@ -179,12 +195,12 @@ python scripts/evaluate.py --prediction-dir outputs/held-out-reproduction --imag
 
 ```sh
 python scripts/download_models.py
-cp .env.example .env
+test -f .env || cp .env.example .env
 docker compose up --build -d
 docker compose logs -f metrology
 ```
 
-PowerShell 將 `cp .env.example .env` 改為 `Copy-Item .env.example .env`；若尚未啟用虛擬環境，下載腳本可使用 `.\.venv\Scripts\python.exe`。下載腳本只依賴 Python 標準函式庫，不必先載入模型。
+PowerShell 將建立 `.env` 那行改為 `if (-not (Test-Path .env)) { Copy-Item .env.example .env }`；若尚未啟用虛擬環境，下載腳本可使用 `.\.venv\Scripts\python.exe`。下載腳本只依賴 Python 標準函式庫，不必先載入模型。
 
 ```sh
 docker compose down
@@ -211,16 +227,18 @@ docker compose down
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
 python -m ruff check src tests scripts
+node --test tests/test_ui.cjs
 ```
 
-本次本機驗證：**131 項 pytest 及 13 項子測試通過**，Ruff 檢查通過。真實瀏覽器開發範例操作已成功；HTTP 登入拒絕／成功、OpenAPI 與 JSON／PNG／CSV 下載已實測。CPU 真實推論亦完成開發圖三項距離，MAE 為 0.2513 px。詳細環境、數值與驗證界線見 [成果報告](docs/results.md)。
+修復後本機驗證：**167 項 pytest 及 20 項子測試通過、7 項前端回歸通過**，Ruff 與依賴檢查通過。兩張圖片的 GPU 真實重跑分別回傳 `complete`、`insufficient_animals`；所有遮罩與原數值完全一致。[狀態修復回歸摘要](results/status_fix/regression_summary.json)。前端測試需安裝 Node.js；Python 服務本身不依賴 Node.js。
 
-[GitHub Actions 設定](.github/workflows/ci.yml) 包含 CPU 測試及 Docker 真實模型推論，使用開發圖 555705。[2026-12-04 驗證紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47255728460) 的兩項工作均通過：Linux CPU 的 131 項測試及 13 項子測試、Ruff、套件依賴檢查，以及 Docker 完整推論。被驗證的程式版本為 [`0605f3c`](https://github.com/hiFinn/Wiwynn_Q1/commit/0605f3c09d1fa0fb28bbba04e17aa359fffc890b)；後續提交僅補充文件與公式排版。
+[GitHub Actions 設定](.github/workflows/ci.yml) 包含 CPU 測試、前端狀態回歸及 Docker 真實模型推論，使用開發圖 555705。[首次交付驗證紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47255728460) 驗證的是修復前程式 [`0605f3c`](https://github.com/hiFinn/Wiwynn_Q1/commit/0605f3c09d1fa0fb28bbba04e17aa359fffc890b)；本次修復的遠端驗證將於提交後另記。詳細環境、數值與驗證界線見 [成果報告](docs/results.md)。
 
 ## 專案目錄
 
 ```text
 configs/                 模型清單、推論設定與保留測試凍結紀錄
+baselines/frozen_v1/      原始凍結程式快照與歷史結果身分雜湊
 data/                    兩張 COCO 圖片、覆核標註、manifest 與 CSV
 docs/                    API、方法、成果與架構圖
 models/                  本機下載的權重，不納入 Git

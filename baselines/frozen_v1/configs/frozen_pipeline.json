@@ -1,0 +1,43 @@
+{
+  "frozen_at": "2026-12-03T16:53:22.297746+00:00",
+  "purpose": "Freeze before first model inference/evaluation on project held-out image 333772. No held-out-driven tuning is permitted.",
+  "pipeline_config_path": "configs/pipeline.json",
+  "pipeline_config_sha256": "d22522d4453e979884f7d05e8837d6ea45f697aa312f9a687b1d0c4b76cdfcfa",
+  "source_files_sha256": {
+    "src/animal_metrology/pipeline.py": "0c59bfb66779b38fc5e1204c47ccf43abac94c0d153f1b39fffb14b6244581e4",
+    "src/animal_metrology/pose.py": "c9a8d4627d908f89502146b917b9add58f7e7867d1a846ebebbfc680697781fd",
+    "src/animal_metrology/geometry.py": "36b54fab7e4d1f53bd1f0c95aa1adb684cd985594daec956ba31cab7a053bbc4",
+    "src/animal_metrology/service.py": "c916a277575236f070bf93316a6c14499cc2b26876cc4a81a8f5078a2214eb16",
+    "src/animal_metrology/evaluation.py": "59c3f3ac7c3bbb3e9b9c08dc4737800bff0e3d7c220886a027f6d8c1d4161c9d",
+    "src/animal_metrology/reference.py": "0fb5f7966321da7e393edbec49413284e7fcb333c15352eca79b13f402e05e61",
+    "src/animal_metrology/cli.py": "38334f9dc581d52aaa6fb40e98b4b94ef1216206da29f4a3f32ff30fef6b468e",
+    "scripts/evaluate.py": "aa480153554b3afb0669e2af948d18fa5ee14f9d2f00c9a56bd3eaf2349a99be"
+  },
+  "models_manifest_sha256": "16299a0d8ca41ac137c21d8b34e3b1b8e6cac102ee5527f39380c763b39af641",
+  "data_manifest_sha256": "f9d6741b42cf0d28dce2486b12813dccda04b2c871803b29e4ba8c25289aea1f",
+  "development_image_ids": [
+    555705
+  ],
+  "held_out_image_ids": [
+    333772
+  ],
+  "predeclared_demonstration_acceptance": {
+    "expected_animals": 2,
+    "expected_eyes": 4,
+    "expected_distances": 3,
+    "mean_body_iou_min": 0.7,
+    "mean_eye_iou_min": 0.5,
+    "distance_mae_px_max": 2.0,
+    "scope": "Engineering demonstration targets, not assignment-provided tolerances or population accuracy guarantees."
+  },
+  "runtime": {
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "numpy": "2.5.4",
+    "Pillow": "12.3.0",
+    "onnxruntime": "1.32.0",
+    "opencv-python-headless": "4.14.0.94",
+    "sam-2": "1.0"
+  },
+  "precision": "Torchvision FP32; RTMPose ONNX CPU FP32; SAM2 BF16 autocast on supported CUDA devices, otherwise FP32."
+}

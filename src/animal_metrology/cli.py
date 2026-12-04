@@ -27,6 +27,9 @@ def main() -> None:
             {
                 "output": str(args.output.resolve()),
                 "animal_count": result["animal_count"],
+                "status": result["status"],
+                "completion": result["completion"],
+                "warnings": result["warnings"],
                 "inference_seconds": result["inference_seconds"],
                 "measurements": result["measurements"],
             },

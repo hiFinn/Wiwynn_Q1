@@ -30,10 +30,32 @@ def fake_analyzer(image: Image.Image, output_dir: Path) -> dict:
         encoding="utf-8",
     )
     return {
+        "schema_version": "1.1",
+        "status": "insufficient_animals",
+        "completion": {
+            "requirements_met": False,
+            "minimum_animals": 2,
+            "detected_animals": 1,
+            "measurable_animals": 1,
+            "available_right_eye_pairs": 0,
+            "missing_requirements": ["insufficient_animals", "no_valid_right_eye_pair"],
+            "scope": "detected_instances_only",
+            "accuracy_verified": False,
+        },
+        "warnings": ["僅偵測到一隻動物，無法計算跨動物右眼距離。"],
         "image": {"width": image.width, "height": image.height},
         "animals": [{"id": "animal_1", "category": "cat", "eyes": {}}],
         "measurements": {
-            "animals": [{"animal_id": "animal_1", "inter_eye_distance_px": 5.0, "status": "ok"}],
+            "animals": [
+                {
+                    "animal_id": "animal_1",
+                    "left_eye_center": [0.0, 0.0],
+                    "right_eye_center": [3.0, 4.0],
+                    "inter_eye_distance_px": 5.0,
+                    "status": "ok",
+                    "reason": None,
+                }
+            ],
             "right_eye_pairs": [],
         },
         "artifacts": {
@@ -88,6 +110,11 @@ def test_upload_produces_downloadable_result_artifacts(client):
     assert response.status_code == 200
     payload = response.json()
     assert payload["result"]["image"] == {"width": 12, "height": 10}
+    assert payload["result"]["status"] == "insufficient_animals"
+    assert payload["result"]["completion"]["requirements_met"] is False
+    assert payload["result"]["completion"]["accuracy_verified"] is False
+    assert payload["result"]["measurements"]["right_eye_pairs"] == []
+    assert payload["result"]["warnings"] == ["僅偵測到一隻動物，無法計算跨動物右眼距離。"]
     assert client.get("/api/results/" + payload["job_id"], auth=AUTH).json() == payload["result"]
     assert client.get(payload["artifacts"]["result_url"], auth=AUTH).json() == payload["result"]
     image = client.get(payload["artifacts"]["overlay_url"], auth=AUTH)
@@ -97,6 +124,25 @@ def test_upload_produces_downloadable_result_artifacts(client):
     assert "attachment" in csv.headers["content-disposition"]
     assert client.get(payload["artifacts"]["csv_url"]).status_code == 401
     assert client.get("/health").json()["inference_initialized"] is True
+
+
+def test_legacy_result_metadata_is_not_rewritten_by_api(settings):
+    def legacy_analyzer(image, output_dir):
+        result = fake_analyzer(image, output_dir)
+        result.update(schema_version="1.0", status="ok")
+        result.pop("completion")
+        result.pop("warnings")
+        return result
+
+    with TestClient(create_app(analyzer=legacy_analyzer, settings=settings)) as client:
+        response = client.post("/api/analyze/sample/555705", auth=AUTH)
+        assert response.status_code == 200
+        payload = response.json()
+        saved = client.get(payload["artifacts"]["result_url"], auth=AUTH).json()
+        assert saved == payload["result"]
+        assert saved["schema_version"] == "1.0"
+        assert saved["status"] == "ok"
+        assert "completion" not in saved
 
 
 def test_only_development_sample_is_exposed(client):

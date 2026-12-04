@@ -14,6 +14,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from .completion import assess_completion
 from .geometry import mask_centroid, measure_animals
 
 CSV_FIELDS = [
@@ -214,7 +215,7 @@ class AnalysisService:
         render_overlay(image, animals, measurements).save(output_dir / "overlay.png")
         write_measurements_csv(output_dir / "measurements.csv", measurements)
         result = {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "image": {"width": image.width, "height": image.height},
             "image_rgb_sha256": hashlib.sha256(rgb.tobytes()).hexdigest(),
             "pipeline_config_sha256": self.pipeline.config_sha256,
@@ -223,15 +224,7 @@ class AnalysisService:
             "animal_count": len(animals),
             "animals": serial_animals,
             "measurements": measurements,
-            "status": (
-                "no_supported_animals"
-                if not animals
-                else "ok"
-                if measurements["coverage"]["inter_eye"]["available"] == len(animals)
-                else "partial"
-                if measurements["coverage"]["inter_eye"]["available"]
-                else "unmeasurable"
-            ),
+            **assess_completion(measurements),
             "limitations": [
                 "Distances are 2D pixel distances between predicted eye-mask centroids, not physical or pupil distances.",
                 "Only cats with two visible, resolvable eyes are within the demonstrated scope.",

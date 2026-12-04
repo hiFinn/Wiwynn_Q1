@@ -44,6 +44,8 @@ jobs:
         run: python -m ruff check src scripts tests
       - name: Unit and API contract tests without model weights
         run: python -m pytest -q
+      - name: Browser rendering regression tests
+        run: node --test tests/test_ui.cjs
 
   docker:
     name: Docker CPU development-image inference

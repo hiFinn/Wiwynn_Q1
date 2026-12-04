@@ -10,6 +10,12 @@
   var button = byId('analyze-button');
   var sampleButton = byId('sample-button');
 
+  function setBadge(text, state) {
+    var badge = byId('result-badge');
+    badge.textContent = text;
+    badge.dataset.state = state || '';
+  }
+
   function message(text, isError) {
     var box = byId('message');
     box.textContent = text;
@@ -34,7 +40,7 @@
     byId('input-name').textContent = file.name;
     byId('input-preview-wrap').hidden = false;
     button.disabled = false;
-    byId('result-badge').textContent = '圖片已就緒';
+    setBadge('圖片已就緒');
     message('', false);
   }
 
@@ -48,7 +54,7 @@
     if (value) {
       byId('empty-state').hidden = true;
       byId('result-content').hidden = true;
-      byId('result-badge').textContent = '正在處理';
+      setBadge('正在處理');
     }
   }
 
@@ -89,11 +95,41 @@
       var td = document.createElement('td');
       var label = document.createElement('span');
       label.className = valid ? 'status-ok' : 'status-unavailable';
-      label.textContent = valid ? '已量測' : '不可量測';
+      label.textContent = valid ? '已計算' : '不可量測';
       td.appendChild(label);
       if (row.reason) { var reason = document.createElement('div'); reason.className = 'reason'; reason.textContent = String(row.reason); td.appendChild(reason); }
       tr.appendChild(td); body.appendChild(tr);
     });
+  }
+
+  function renderCompletion(result) {
+    var completion = result.completion || {};
+    var labels = {
+      complete: '量測項目齊全',
+      insufficient_animals: '動物數不足',
+      no_supported_animals: '未偵測到支援的動物',
+      partial: '部分項目缺失',
+      unmeasurable: '無法量測'
+    };
+    var descriptions = {
+      complete: '已偵測動物的雙眼距離，以及至少一組跨動物右眼距離皆可計算。',
+      insufficient_animals: '只偵測到 1 隻動物；至少需要 2 隻，無法計算跨動物右眼距離。',
+      no_supported_animals: '目前沒有偵測到支援的動物，因此沒有可用的動物眼距量測。',
+      partial: '部分雙眼或跨動物右眼距離缺失，請查看下方距離明細與警示。',
+      unmeasurable: '已偵測到動物，但沒有可用的雙眼或跨動物右眼距離。'
+    };
+    var state = result.status;
+    // Legacy status=ok describes available values, not assignment completion.
+    // Do not reconstruct completion from coverage or silently upgrade old results.
+    if (!Object.prototype.hasOwnProperty.call(labels, state) ||
+        (state === 'complete' && completion.requirements_met !== true)) {
+      state = 'unknown';
+    }
+    var label = labels[state] || '完整性未判定';
+    setBadge(label, state);
+    byId('completion-label').textContent = label;
+    byId('completion-detail').textContent = descriptions[state] || '這份結果沒有有效的完成狀態，不能據此判定量測項目是否齊全。';
+    byId('completion-summary').dataset.state = state;
   }
 
   function renderResult(payload) {
@@ -102,8 +138,11 @@
     var animals = result.animals || [];
     var rows = rowsFromMeasurements(result.measurements);
     byId('animal-count').textContent = String(animals.length);
-    var measurable = rows.filter(function (row) { return row.measurement_type === 'inter_eye' && typeof row.distance_px === 'number' && Number.isFinite(row.distance_px); }).length;
+    var completion = result.completion || {};
+    var measurable = Number.isInteger(completion.measurable_animals) && completion.measurable_animals >= 0 ? completion.measurable_animals :
+      rows.filter(function (row) { return row.measurement_type === 'inter_eye' && typeof row.distance_px === 'number' && Number.isFinite(row.distance_px); }).length;
     byId('measurable-count').textContent = String(measurable);
+    renderCompletion(result);
     byId('result-image').src = artifacts.overlay_url;
     byId('download-image').href = artifacts.overlay_url;
     byId('download-csv').href = artifacts.csv_url;
@@ -117,7 +156,6 @@
     warningBox.hidden = !warnings.length;
     byId('empty-state').hidden = true;
     byId('result-content').hidden = false;
-    byId('result-badge').textContent = '分析完成';
   }
 
   upload.addEventListener('change', function () { chooseFile(upload.files[0]); });
@@ -135,7 +173,7 @@
     byId('input-name').textContent = 'COCO 555705 · 開發示範圖';
     byId('input-preview-wrap').hidden = false;
     button.disabled = false;
-    byId('result-badge').textContent = '圖片已就緒';
+    setBadge('圖片已就緒');
     message('', false);
   });
 
@@ -159,7 +197,7 @@
       renderResult(payload);
     } catch (error) {
       message(error.message || '連線失敗，請確認服務仍在執行。', true);
-      byId('result-badge').textContent = '需要重試';
+      setBadge('需要重試');
       byId('empty-state').hidden = false;
     } finally { setBusy(false); }
   });

@@ -30,7 +30,16 @@ def artifacts():
         "image": {"width": 32, "height": 24},
         "image_rgb_sha256": hashlib.sha256(image.tobytes()).hexdigest(),
         "animal_count": 2,
-        "status": "ok",
+        "status": "complete",
+        "completion": {
+            "requirements_met": True,
+            "detected_animals": 2,
+            "measurable_animals": 2,
+            "available_right_eye_pairs": 1,
+            "missing_requirements": [],
+            "scope": "detected_instances_only",
+            "accuracy_verified": False,
+        },
         "measurements": {
             "coordinate_space": "original_image_pixels",
             "calibration": None,
@@ -122,6 +131,21 @@ def test_smoke_rejects_silent_missing_eye(artifacts):
     result, rows, image = artifacts
     result["measurements"]["animals"][0]["left_eye_center"] = None
     with pytest.raises(AssertionError, match="Missing left_eye_center"):
+        smoke.check_measurements(result, encode_csv(rows), image)
+
+
+@pytest.mark.parametrize("corruption", ["status", "requirements", "count", "accuracy"])
+def test_smoke_rejects_false_completion_claims(artifacts, corruption):
+    result, rows, image = artifacts
+    if corruption == "status":
+        result["status"] = "ok"
+    elif corruption == "requirements":
+        result["completion"]["requirements_met"] = False
+    elif corruption == "count":
+        result["completion"]["measurable_animals"] = 1
+    else:
+        result["completion"]["accuracy_verified"] = True
+    with pytest.raises(AssertionError):
         smoke.check_measurements(result, encode_csv(rows), image)
 
 

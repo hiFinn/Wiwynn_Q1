@@ -53,7 +53,21 @@ def check_measurements(result: dict, csv_payload: bytes, sample: bytes) -> dict:
     animals = {row["animal_id"]: row for row in measurements["animals"]}
     require(len(animals) >= 2, "Development image needs at least two detected animals")
     require(result["animal_count"] == len(animals), "Animal count is inconsistent")
-    require(result["status"] == "ok", "The development sample must have both eyes resolved")
+    require(result["status"] == "complete", "The development sample must be complete")
+    completion = result["completion"]
+    require(completion["requirements_met"] is True, "Completion requirements are not met")
+    require(
+        completion["detected_animals"] == len(animals)
+        and completion["measurable_animals"] == len(animals)
+        and completion["available_right_eye_pairs"] >= 1
+        and completion["missing_requirements"] == [],
+        "Completion metadata contradicts measurements",
+    )
+    require(
+        completion["scope"] == "detected_instances_only"
+        and completion["accuracy_verified"] is False,
+        "Completeness must not claim verified accuracy",
+    )
     expected = {}
     for animal_id, animal in animals.items():
         for key in ("left_eye_center", "right_eye_center"):
@@ -151,7 +165,7 @@ def run_smoke(client: SmokeClient) -> dict:
     samples = strict_json(client.request("/api/samples"))["samples"]
     require([sample["id"] for sample in samples] == ["555705"], "Unexpected exposed sample")
     sample = client.request("/api/samples/555705/image")
-    print("Running real CPU inference on development image 555705...", flush=True)
+    print("Running real model inference on development image 555705...", flush=True)
     response = strict_json(client.request("/api/analyze/sample/555705", method="POST"))
     result, artifacts = response["result"], response["artifacts"]
     persisted = strict_json(client.request(artifacts["result_url"]))
