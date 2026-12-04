@@ -1,0 +1,23 @@
+services:
+  metrology:
+    build: .
+    image: animal-eye-metrology:local
+    ports:
+      - "127.0.0.1:${PORT:-8765}:8000"
+    environment:
+      APP_USERNAME: ${APP_USERNAME:-demo}
+      APP_PASSWORD: ${APP_PASSWORD:-change-me-local}
+      MODEL_DIR: /app/models
+      OUTPUT_DIR: /app/outputs
+      SAMPLE_DIR: /app/data/images
+      DEVICE: cpu
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      MAX_IMAGE_PIXELS: ${MAX_IMAGE_PIXELS:-20000000}
+    volumes:
+      - ./models:/app/models:ro
+      - metrology_outputs:/app/outputs
+    init: true
+    stop_grace_period: 60s
+
+volumes:
+  metrology_outputs:

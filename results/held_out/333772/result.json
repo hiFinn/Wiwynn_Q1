@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.0",
+  "image": {
+    "width": 500,
+    "height": 375
+  },
+  "image_rgb_sha256": "166c91e537e55936e9b6beb7d738eb48cb2b80eedf7b64f4754087c51bc69fa3",
+  "pipeline_config_sha256": "d22522d4453e979884f7d05e8837d6ea45f697aa312f9a687b1d0c4b76cdfcfa",
+  "model_info": {
+    "body": "Torchvision Mask R-CNN ResNet50-FPN / COCO_V1",
+    "pose": "RTMPose-m AP-10K / official ONNX, 256x256",
+    "eyes": "SAM 2.1 Hiera Tiny / automatically generated point+box prompts",
+    "device": "cuda",
+    "supported_species": [
+      "cat"
+    ],
+    "inference_inputs": "image pixels only; no reference labels or manual clicks",
+    "anatomical_sides": "AP-10K model keypoints: index 0=left, index 1=right"
+  },
+  "inference_seconds": 0.9704554000054486,
+  "animal_count": 1,
+  "animals": [
+    {
+      "id": "animal_1",
+      "category": "cat",
+      "bbox": [
+        86.5,
+        114.15296936035156,
+        433.694580078125,
+        337.0673522949219
+      ],
+      "score": 0.9954202771186829,
+      "body_mask_path": "masks/animal_1_body.png",
+      "eyes": {
+        "left": {
+          "automatic_prompt_point_px": [
+            230.42977905273438,
+            291.726318359375
+          ],
+          "automatic_crop_xyxy": [
+            209,
+            270,
+            252,
+            313
+          ],
+          "automatic_box_in_crop": [
+            14.01112174987793,
+            15.275312423706055,
+            28.84843635559082,
+            28.177324295043945
+          ],
+          "status": "ok",
+          "reason": null,
+          "sam_predicted_iou": 0.94140625,
+          "area_px": 99,
+          "prompt_to_centroid_px": 1.1935627313328565,
+          "pose_response_score": 1.1271421909332275,
+          "pose_point_px": [
+            230.42977905273438,
+            291.726318359375
+          ],
+          "centroid_px": [
+            229.5252525252525,
+            292.5050505050505
+          ],
+          "mask_path": "masks/animal_1_left.png"
+        },
+        "right": {
+          "automatic_prompt_point_px": [
+            198.21932983398438,
+            290.0310363769531
+          ],
+          "automatic_crop_xyxy": [
+            177,
+            269,
+            220,
+            311
+          ],
+          "automatic_box_in_crop": [
+            13.80067253112793,
+            14.58003044128418,
+            28.63798713684082,
+            27.48204231262207
+          ],
+          "status": "ok",
+          "reason": null,
+          "sam_predicted_iou": 0.330078125,
+          "area_px": 273,
+          "prompt_to_centroid_px": 5.486894628624307,
+          "pose_response_score": 0.8892649412155151,
+          "pose_point_px": [
+            198.21932983398438,
+            290.0310363769531
+          ],
+          "centroid_px": [
+            197.97802197802199,
+            284.54945054945057
+          ],
+          "mask_path": "masks/animal_1_right.png"
+        }
+      },
+      "pose": {
+        "keypoints": [
+          [
+            230.42977905273438,
+            291.726318359375
+          ],
+          [
+            198.21932983398438,
+            290.0310363769531
+          ],
+          [
+            213.4769287109375,
+            319.6985778808594
+          ],
+          [
+            229.58212280273438,
+            224.76254272460938
+          ],
+          [
+            388.0914001464844,
+            211.20022583007812
+          ],
+          [
+            293.1553649902344,
+            281.5545959472656
+          ],
+          [
+            249.92556762695312,
+            302.7456970214844
+          ],
+          [
+            228.7344970703125,
+            310.3744812011719
+          ],
+          [
+            181.26651000976562,
+            225.61016845703125
+          ],
+          [
+            149.9036865234375,
+            244.25833129882812
+          ],
+          [
+            113.45504760742188,
+            268.8399658203125
+          ],
+          [
+            327.0611267089844,
+            245.95358276367188
+          ],
+          [
+            385.5484313964844,
+            266.2970275878906
+          ],
+          [
+            321.1275939941406,
+            282.4022521972656
+          ],
+          [
+            160.92306518554688,
+            176.44686889648438
+          ],
+          [
+            130.40789794921875,
+            234.93423461914062
+          ],
+          [
+            82.09225463867188,
+            256.97296142578125
+          ]
+        ],
+        "scores": [
+          1.1271421909332275,
+          0.8892649412155151,
+          1.0529136657714844,
+          0.5929471254348755,
+          0.7204267382621765,
+          0.5295591950416565,
+          0.413435161113739,
+          0.4286874234676361,
+          0.5199904441833496,
+          0.6964558362960815,
+          0.6108680367469788,
+          0.5420361757278442,
+          0.7489015460014343,
+          0.6170535087585449,
+          0.2511724531650543,
+          0.48172658681869507,
+          0.13995830714702606
+        ],
+        "keypoint_names": [
+          "left_eye",
+          "right_eye",
+          "nose",
+          "neck",
+          "tail_root",
+          "left_shoulder",
+          "left_elbow",
+          "left_front_paw",
+          "right_shoulder",
+          "right_elbow",
+          "right_front_paw",
+          "left_hip",
+          "left_knee",
+          "left_back_paw",
+          "right_hip",
+          "right_knee",
+          "right_back_paw"
+        ]
+      }
+    }
+  ],
+  "measurements": {
+    "coordinate_space": "original_image_pixels",
+    "calibration": null,
+    "animals": [
+      {
+        "animal_id": "animal_1",
+        "left_eye_center": [
+          229.5252525252525,
+          292.5050505050505
+        ],
+        "right_eye_center": [
+          197.97802197802199,
+          284.54945054945057
+        ],
+        "inter_eye_distance_px": 32.53489397329668,
+        "inter_eye_distance_physical": null,
+        "physical_unit": null,
+        "status": "ok",
+        "reason": null
+      }
+    ],
+    "right_eye_pairs": [],
+    "coverage": {
+      "inter_eye": {
+        "available": 1,
+        "expected": 1,
+        "fraction": 1.0
+      },
+      "cross_animal_right_eye": {
+        "available": 0,
+        "expected": 0,
+        "fraction": null
+      }
+    }
+  },
+  "status": "ok",
+  "limitations": [
+    "Distances are 2D pixel distances between predicted eye-mask centroids, not physical or pupil distances.",
+    "Only cats with two visible, resolvable eyes are within the demonstrated scope.",
+    "Pose response scores and SAM predicted IoU are model scores, not calibrated measurement uncertainty."
+  ],
+  "artifacts": {
+    "overlay": "overlay.png",
+    "measurements_csv": "measurements.csv",
+    "result_json": "result.json",
+    "masks_npz": "masks.npz"
+  }
+}

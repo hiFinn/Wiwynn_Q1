@@ -1,0 +1,3 @@
+image_id,split,image_path,expected_animals,expected_eyes,expected_distances,reference_project
+555705,development_demo,data/images/000000555705.jpg,2,4,3,data/annotations/eyes_555705_reviewed.json
+333772,held_out_test,data/images/000000333772.jpg,2,4,3,data/annotations/eyes_333772_reviewed.json

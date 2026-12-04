@@ -1,0 +1,15 @@
+.git
+.venv
+.cache
+.tools
+models
+data_preparation
+outputs
+results
+third_party
+__pycache__
+.pytest_cache
+.ruff_cache
+*.egg-info
+.env
+*.log

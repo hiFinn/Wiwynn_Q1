@@ -1,0 +1,97 @@
+name: CPU tests and Docker smoke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: CPU lint and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SAM2_BUILD_CUDA: "0"
+      DEVICE: cpu
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            pyproject.toml
+      - name: Install CPU runtime and test dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-build-isolation -r requirements.txt -r requirements-dev.txt
+          python -m pip install --no-deps -e .
+          python -m pip check
+      - name: Lint
+        run: python -m ruff check src scripts tests
+      - name: Unit and API contract tests without model weights
+        run: python -m pytest -q
+
+  docker:
+    name: Docker CPU development-image inference
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      # Temporary credentials for a container listening on the runner's loopback only.
+      APP_USERNAME: ci-smoke
+      APP_PASSWORD: ci-only-not-a-deployment-password
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache public model weights
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: official-models-${{ hashFiles('configs/models.json') }}
+      - name: Download or verify all official weights
+        run: python scripts/download_models.py
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the production CPU image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          tags: animal-eye-metrology:ci
+          cache-from: type=gha,scope=cpu-docker
+          cache-to: type=gha,mode=max,scope=cpu-docker,ignore-error=true
+      - name: Start the non-root container
+        run: |
+          docker run --detach --name metrology-ci --init \
+            --publish 127.0.0.1:8000:8000 \
+            --env APP_USERNAME --env APP_PASSWORD \
+            --env DEVICE=cpu --env OMP_NUM_THREADS=2 --env MKL_NUM_THREADS=2 \
+            --volume "$GITHUB_WORKSPACE/models:/app/models:ro" \
+            animal-eye-metrology:ci
+      - name: Health, authentication, and real development-image inference
+        timeout-minutes: 12
+        run: docker exec metrology-ci python scripts/ci_smoke.py --timeout 600
+      - name: Container diagnostics
+        if: always()
+        run: docker logs metrology-ci
+      - name: Stop container
+        if: always()
+        run: docker rm --force metrology-ci

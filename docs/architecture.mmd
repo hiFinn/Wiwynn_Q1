@@ -1,0 +1,41 @@
+flowchart TB
+    subgraph access["Serving and orchestration"]
+        direction LR
+        browser["Browser / image upload"] --> api["FastAPI<br/>HTTP Basic · single inference lock"]
+        api --> service["AnalysisService<br/>Lazy model loading · controlled output directory"]
+        cli["CLI / image path"] --> service
+    end
+
+    subgraph inference["Image-only inference: no reference annotations"]
+        direction LR
+        body["Mask R-CNN<br/>Animal instance masks + boxes"]
+        pose["RTMPose / AP10K<br/>Automatic anatomical eye keypoints"]
+        eyes["SAM 2.1<br/>Automatically generated prompts → eye masks"]
+        measure["Mask centroid + Euclidean distance<br/>Original-image pixels"]
+        body --> pose --> eyes --> measure
+    end
+
+    service -->|Image pixels| body
+    weights[("Local model weights<br/>Read-only during inference")]
+    weights -.-> body
+    weights -.-> pose
+    weights -.-> eyes
+    measure --> artifacts["Analysis artifacts<br/>overlay.png · result.json · measurements.csv · masks.npz"]
+
+    subgraph validation["Evaluation only"]
+        references["Human-reviewed reference annotations<br/>COCO body masks + eye polygons"]
+        evaluation["Evaluation<br/>IoU / Dice · center error · distance MAE · coverage"]
+        references -->|Reference masks| evaluation
+    end
+    artifacts -->|masks.npz + result.json| evaluation
+
+    classDef app fill:#f0f5f4,stroke:#a8beb7,color:#183d35;
+    classDef model fill:#ffffff,stroke:#398f79,color:#14382e;
+    classDef stored fill:#eef2f7,stroke:#91a3b7,color:#263d55;
+    classDef reference fill:#fff6e5,stroke:#c6a55d,color:#61491a;
+    classDef eval fill:#f0eef8,stroke:#a197bd,color:#483f64;
+    class browser,api,cli,service app;
+    class body,pose,eyes,measure model;
+    class weights,artifacts stored;
+    class references reference;
+    class evaluation eval;

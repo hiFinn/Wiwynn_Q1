@@ -1,0 +1,2 @@
+measurement_type,animal_a_id,eye_a,animal_b_id,eye_b,x1_px,y1_px,x2_px,y2_px,distance_px,unit,status,reason
+inter_eye,animal_1,left,animal_1,right,229.5252525252525,292.5050505050505,197.97802197802199,284.54945054945057,32.53489397329668,px,ok,

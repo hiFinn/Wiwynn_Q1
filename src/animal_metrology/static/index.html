@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Animal Metrology · 動物眼部量測</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Animal Metrology 首頁"><span class="brand-icon">◎</span><span>ANIMAL<span class="brand-light"> / METROLOGY</span></span></a>
+    <div class="top-links"><span id="service-status" class="service-state">檢查服務中</span><a href="/docs" target="_blank" rel="noopener">API 文件 ↗</a></div>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">IMAGE SEGMENTATION → MEASUREMENT</p>
+      <h1>從動物輪廓，走到眼部量測。</h1>
+      <p class="intro-copy">輸入一張圖片，自動辨識動物與雙眼，將分割結果轉為可檢視、可下載的像素距離。</p>
+    </section>
+    <div class="workspace">
+      <aside class="input-panel panel">
+        <div class="section-heading"><span class="step">01</span><h2>選擇圖片</h2></div>
+        <label class="upload-zone" id="upload-zone" for="image-input">
+          <span class="upload-icon" aria-hidden="true">＋</span>
+          <strong>拖曳圖片，或點選上傳</strong>
+          <span id="upload-limit-text">JPEG、PNG、WebP · 上限 10 MB</span>
+          <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <div class="divider"><span>或使用開發範例</span></div>
+        <button id="sample-button" class="sample-button" type="button"><span class="sample-symbol">◫</span><span><strong>COCO 555705</strong><small>兩隻貓 · 雙眼可見</small></span><span class="arrow">↗</span></button>
+        <div id="input-preview-wrap" class="input-preview-wrap" hidden>
+          <img id="input-preview" alt="選取的原始圖片">
+          <p id="input-name"></p>
+        </div>
+        <button id="analyze-button" class="primary-button" type="button" disabled><span id="analyze-button-label">開始自動量測</span><span aria-hidden="true">→</span></button>
+        <p class="input-note">雙眼清晰、遮擋較少的照片較適合量測。左右眼以動物自身為準。</p>
+        <div class="definition"><span class="definition-label">量測定義</span><p>眼部遮罩中心之間的二維直線距離，單位為原始圖片像素（px）。</p></div>
+      </aside>
+      <section class="result-panel panel" aria-labelledby="result-heading">
+        <div class="section-heading"><span class="step">02</span><h2 id="result-heading">分割與量測結果</h2><span id="result-badge" class="badge">等待圖片</span></div>
+        <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+        <div id="empty-state" class="empty-state"><div class="empty-mark" aria-hidden="true"><span></span><span></span><i></i></div><h3>準備好你的第一張圖片</h3><p>完成分析後，這裡會顯示動物輪廓、眼部遮罩與量測線。</p></div>
+        <div id="busy-state" class="busy-state" hidden><div class="spinner" aria-hidden="true"></div><h3>正在分析圖片</h3><p>第一次執行會載入模型，請稍候。</p></div>
+        <div id="result-content" hidden>
+          <div class="summary-strip"><div><span class="metric-label">辨識動物</span><strong id="animal-count">—</strong></div><div><span class="metric-label">雙眼可量測</span><strong id="measurable-count">—</strong></div><div><span class="metric-label">量測單位</span><strong class="unit-value">px</strong></div></div>
+          <div class="overlay-frame"><img id="result-image" alt="動物輪廓、眼部遮罩與距離量測線疊圖"></div>
+          <div class="result-actions"><a id="download-image" class="secondary-button" download="overlay.png">下載結果圖</a><a id="download-csv" class="secondary-button">下載 CSV</a><a id="download-json" class="secondary-button">下載 JSON</a></div>
+          <div class="measurements-heading"><h3>距離明細</h3><span>原圖座標 · 眼部遮罩質心</span></div>
+          <div class="table-scroll"><table><thead><tr><th>量測項目</th><th>對象</th><th>距離（px）</th><th>狀態</th></tr></thead><tbody id="measurement-rows"></tbody></table></div>
+          <div id="warnings" class="warnings" hidden></div>
+          <details class="json-details"><summary>檢視完整分析資料</summary><pre id="result-json"></pre></details>
+        </div>
+      </section>
+    </div>
+    <footer><span>COCO 影像 · 自動分割 · 可追溯量測</span><span>像素距離不是實體公分距離；不可量測的項目會保留原因。</span></footer>
+  </main>
+</body>
+</html>

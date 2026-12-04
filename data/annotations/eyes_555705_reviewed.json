@@ -1,0 +1,288 @@
+{
+  "_via_settings": {
+    "ui": {
+      "annotation_editor_height": 25,
+      "annotation_editor_fontsize": 0.8,
+      "leftsidebar_width": 18,
+      "image_grid": {
+        "img_height": 80,
+        "rshape_fill": "none",
+        "rshape_fill_opacity": 0.3,
+        "rshape_stroke": "yellow",
+        "rshape_stroke_width": 2,
+        "show_region_shape": true,
+        "show_image_policy": "all"
+      },
+      "image": {
+        "region_label": "eye_label",
+        "region_color": "__via_default_region_color__",
+        "region_label_font": "10px Sans",
+        "on_image_annotation_editor_placement": "IMAGE_BOTTOM"
+      }
+    },
+    "core": {
+      "buffer_size": 18,
+      "filepath": {},
+      "default_filepath": "../images/"
+    },
+    "project": {
+      "name": "eyes_555705_reviewed"
+    }
+  },
+  "_via_img_metadata": {
+    "000000555705.jpg146964": {
+      "filename": "000000555705.jpg",
+      "size": 146964,
+      "regions": [
+        {
+          "shape_attributes": {
+            "name": "polygon",
+            "all_points_x": [
+              344,
+              342,
+              343,
+              347,
+              351,
+              354,
+              357,
+              358,
+              359,
+              358,
+              355,
+              346,
+              343
+            ],
+            "all_points_y": [
+              113,
+              109,
+              104,
+              103,
+              104,
+              104,
+              106,
+              109,
+              114,
+              119,
+              121,
+              118,
+              113
+            ]
+          },
+          "region_attributes": {
+            "eye_label": "cat_B_right_eye",
+            "boundary_uncertain": "no",
+            "note": "",
+            "annotation_source": "user_drawn",
+            "review_status": "human_reviewed"
+          }
+        },
+        {
+          "shape_attributes": {
+            "name": "polygon",
+            "all_points_x": [
+              233,
+              237,
+              240,
+              243,
+              246,
+              249,
+              251,
+              250,
+              247,
+              243,
+              240,
+              237,
+              235
+            ],
+            "all_points_y": [
+              136,
+              135,
+              136,
+              138,
+              140,
+              143,
+              146,
+              147,
+              147,
+              145,
+              143,
+              141,
+              138
+            ]
+          },
+          "region_attributes": {
+            "eye_label": "cat_A_right_eye",
+            "boundary_uncertain": "yes",
+            "note": "Created as an AI-assisted visual polygon draft; confirmed by the user on 2026-12-04. Small-eye and dark inner-eyelid boundary uncertainty retained.",
+            "annotation_source": "assistant_visual_draft",
+            "review_status": "human_reviewed"
+          }
+        },
+        {
+          "shape_attributes": {
+            "name": "polygon",
+            "all_points_x": [
+              280,
+              282,
+              285,
+              288,
+              292,
+              294,
+              295,
+              294,
+              292,
+              288,
+              284,
+              280
+            ],
+            "all_points_y": [
+              146,
+              142,
+              138,
+              136,
+              136,
+              137,
+              139,
+              142,
+              145,
+              147,
+              148,
+              148
+            ]
+          },
+          "region_attributes": {
+            "eye_label": "cat_A_left_eye",
+            "boundary_uncertain": "yes",
+            "note": "Created as an AI-assisted visual polygon draft; confirmed by the user on 2026-12-04. Small-eye and dark inner-eyelid boundary uncertainty retained.",
+            "annotation_source": "assistant_visual_draft",
+            "review_status": "human_reviewed"
+          }
+        },
+        {
+          "shape_attributes": {
+            "name": "polygon",
+            "all_points_x": [
+              396,
+              401,
+              405,
+              409,
+              411,
+              411,
+              409,
+              407,
+              403,
+              398,
+              394,
+              391,
+              392,
+              394
+            ],
+            "all_points_y": [
+              108,
+              106,
+              107,
+              108,
+              110,
+              114,
+              118,
+              120,
+              122,
+              122,
+              120,
+              117,
+              113,
+              110
+            ]
+          },
+          "region_attributes": {
+            "eye_label": "cat_B_left_eye",
+            "boundary_uncertain": "yes",
+            "note": "Created as an AI-assisted visual polygon draft; confirmed by the user on 2026-12-04. Small-eye and dark inner-eyelid boundary uncertainty retained.",
+            "annotation_source": "assistant_visual_draft",
+            "review_status": "human_reviewed"
+          }
+        }
+      ],
+      "file_attributes": {
+        "coco_image_id": "555705",
+        "annotation_status": "human_reviewed_ai_assisted",
+        "human_review_date": "2026-12-04"
+      }
+    }
+  },
+  "_via_attributes": {
+    "region": {
+      "eye_label": {
+        "type": "dropdown",
+        "description": "Animal anatomical side, not screen side. A=orange cat; B=tabby cat.",
+        "options": {
+          "cat_A_right_eye": "A orange cat - RIGHT eye (image-left)",
+          "cat_A_left_eye": "A orange cat - LEFT eye (image-right)",
+          "cat_B_right_eye": "B tabby cat - RIGHT eye (image-left)",
+          "cat_B_left_eye": "B tabby cat - LEFT eye (image-right)"
+        },
+        "default_options": {}
+      },
+      "boundary_uncertain": {
+        "type": "dropdown",
+        "description": "Mark yes if the visible inner-eyelid boundary is difficult to judge.",
+        "options": {
+          "no": "No",
+          "yes": "Yes"
+        },
+        "default_options": {}
+      },
+      "note": {
+        "type": "text",
+        "description": "Optional uncertainty note",
+        "default_value": ""
+      },
+      "annotation_source": {
+        "type": "dropdown",
+        "description": "Who created the polygon.",
+        "options": {
+          "user_drawn": "User drawn",
+          "assistant_visual_draft": "AI-assisted visual draft"
+        },
+        "default_options": {}
+      },
+      "review_status": {
+        "type": "dropdown",
+        "description": "Human review status; AI-generated polygons are not independent human ground truth.",
+        "options": {
+          "human_drawn": "Human drawn",
+          "pending_human_review": "Pending human review",
+          "human_reviewed": "Human reviewed"
+        },
+        "default_options": {}
+      }
+    },
+    "file": {
+      "coco_image_id": {
+        "type": "text",
+        "description": "Official COCO image ID",
+        "default_value": ""
+      },
+      "annotation_status": {
+        "type": "dropdown",
+        "options": {
+          "pending_human_annotation": "Pending human annotation",
+          "human_draft": "Human draft",
+          "human_reviewed": "Human reviewed",
+          "ai_assisted_draft": "AI-assisted draft - pending human review",
+          "human_reviewed_ai_assisted": "Human-reviewed AI-assisted annotation"
+        },
+        "default_options": {}
+      },
+      "human_review_date": {
+        "type": "text",
+        "description": "Date of user confirmation, Asia/Taipei",
+        "default_value": ""
+      }
+    }
+  },
+  "_via_data_format_version": "2.0.10",
+  "_via_image_id_list": [
+    "000000555705.jpg146964"
+  ]
+}

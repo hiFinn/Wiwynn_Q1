@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "prepared_date": "2026-12-04",
+  "scope": "Minimal two-image dataset for initial automatic-segmentation feasibility and end-to-end demonstration. Not a training corpus or a statistically representative performance benchmark.",
+  "development_authorized": true,
+  "measurement_definition": {
+    "eye_region": "Visible surface inside eyelids, including iris and pupil; exclude fur and tear streaks.",
+    "reference_point": "Eye-region mask centroid",
+    "distance_space": "2D original-image plane",
+    "units": "pixels",
+    "left_right": "animal anatomical left/right",
+    "physical_scale_available": false
+  },
+  "annotation_provenance": {
+    "user_drawn_polygons": 1,
+    "assistant_visual_drafted_polygons": 7,
+    "user_reviewed_polygons": 8,
+    "segmentation_model_inference_used_to_create_labels": false,
+    "reference_type": "Human-reviewed AI-assisted reference annotations, not an independent expert or repeated-annotator ground truth."
+  },
+  "split_policy": {
+    "development_image_ids": [
+      555705
+    ],
+    "held_out_image_ids": [
+      333772
+    ],
+    "frozen_date": "2026-12-04",
+    "test_use": "Use 333772 only for held-out evaluation after development settings are fixed. Do not optimize prompts, thresholds or weights against its reference labels.",
+    "annotation_only_exposure": "Both images and labels were inspected during annotation preparation; no model inference or parameter tuning has been performed.",
+    "sample_size_limitation": "One development image and one held-out image. Report per-case results; do not claim broad animal-species or pose generalization.",
+    "fallback": "If additional model fitting or tuning data are required, collect separate development/training data without repurposing the held-out image."
+  },
+  "official_body_annotation_file": "annotations/coco_instances.json",
+  "official_body_annotation_sha256": "dfac04a213e3392ca390f8693c59190d36cfac9480476a594d945173bb7562f2",
+  "images": [
+    {
+      "coco_image_id": 555705,
+      "split": "development_demo",
+      "image_file": "images/000000555705.jpg",
+      "image_sha256": "33cbe32cfb91e75486c65ad18c5ae9e824127512a41a785e470fe418af1bca1b",
+      "width": 640,
+      "height": 371,
+      "reviewed_eye_annotation_file": "annotations/eyes_555705_reviewed.json",
+      "eye_annotation_sha256": "79e78a5e3ad627fcf6bece1666e1321715c31ab35edef1c3cf7048ca35de4d24",
+      "animal_annotation_ids": {
+        "cat_A": 49839,
+        "cat_B": 49029
+      },
+      "animal_count": 2,
+      "eye_count": 4,
+      "human_review_status": "confirmed",
+      "source": "http://images.cocodataset.org/val2017/000000555705.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-sa/2.0/",
+        "id": 5,
+        "name": "Attribution-ShareAlike License"
+      }
+    },
+    {
+      "coco_image_id": 333772,
+      "split": "held_out_test",
+      "image_file": "images/000000333772.jpg",
+      "image_sha256": "45abc24e5d525f4da47cafca857b5db9b08e8b4ee7fe03bcd3d6b2683ebfbcc7",
+      "width": 500,
+      "height": 375,
+      "reviewed_eye_annotation_file": "annotations/eyes_333772_reviewed.json",
+      "eye_annotation_sha256": "baf61b125b0614c7696fe2c7c553de6cd3554ddf1042e0d7e0bdb9c3a3946d82",
+      "animal_annotation_ids": {
+        "cat_A": 273435,
+        "cat_B": 48212
+      },
+      "animal_count": 2,
+      "eye_count": 4,
+      "human_review_status": "confirmed",
+      "source": "http://images.cocodataset.org/val2017/000000333772.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by/2.0/",
+        "id": 4,
+        "name": "Attribution License"
+      }
+    }
+  ],
+  "development_authorized_date": "2026-12-04",
+  "authorization_source": "User explicitly authorized full project development in chat."
+}

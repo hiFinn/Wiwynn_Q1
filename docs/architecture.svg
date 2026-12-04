@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="870" viewBox="0 0 1200 870" role="img" aria-labelledby="architecture-title architecture-desc">
+  <title id="architecture-title">Animal eye metrology system architecture</title>
+  <desc id="architecture-desc">Browser uploads pass through authenticated FastAPI with a single inference lock. CLI calls the same AnalysisService directly. Image-only inference uses Mask R-CNN, RTMPose AP10K, SAM 2.1, and mask centroid distances. Read-only local model weights feed the models. PNG, JSON, CSV, and NPZ artifacts are produced. Human-reviewed reference annotations connect only to evaluation, where they are compared with predicted masks and results. References do not enter inference or its automatic prompts.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#277a63"/></marker>
+    <marker id="weight-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#879a94"/></marker>
+    <marker id="eval-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#85749e"/></marker>
+    <style>
+      text{font-family:Arial,"Microsoft JhengHei","Noto Sans CJK TC",sans-serif;fill:#1b3932}
+      .title{font-size:28px;font-weight:700;letter-spacing:-.3px}
+      .subtitle{font-size:14px;fill:#637a72}
+      .section{font-size:12px;font-weight:700;letter-spacing:1.5px;fill:#577a6c}
+      .node-title{font-size:18px;font-weight:700;text-anchor:middle}
+      .detail{font-size:13px;text-anchor:middle;fill:#526c62}
+      .small{font-size:12px;fill:#667c73}
+      .model{fill:#fff;stroke:#69a18e;stroke-width:1.4}
+      .app{fill:#f1f6f3;stroke:#b6cbc1;stroke-width:1.2}
+      .data{fill:#edf2f8;stroke:#a2b3c6;stroke-width:1.2}
+      .flow{fill:none;stroke:#277a63;stroke-width:2;stroke-linejoin:round;marker-end:url(#arrow)}
+      .weight-flow{fill:none;stroke:#879a94;stroke-width:1.5;stroke-dasharray:5 5;stroke-linejoin:round;marker-end:url(#weight-arrow)}
+      .evaluation-flow{fill:none;stroke:#85749e;stroke-width:2;stroke-linejoin:round;marker-end:url(#eval-arrow)}
+    </style>
+  </defs>
+
+  <rect width="1200" height="870" fill="#f8faf9"/>
+  <text x="42" y="43" class="title">Animal eye metrology</text>
+  <text x="42" y="68" class="subtitle">Image-only prediction · shared service · separate reference evaluation</text>
+  <rect x="24" y="88" width="1152" height="524" rx="15" fill="#fff" stroke="#dce6e0"/>
+
+  <!-- Input routes and orchestration. The CLI does not use the HTTP layer. -->
+  <rect class="app" x="48" y="122" width="158" height="92" rx="10"/>
+  <text x="127" y="154" class="node-title">Browser</text>
+  <text x="127" y="180" class="detail">Image upload</text>
+
+  <rect class="app" x="246" y="122" width="248" height="92" rx="10"/>
+  <text x="370" y="148" class="node-title">FastAPI</text>
+  <text x="370" y="172" class="detail">HTTP Basic</text>
+  <text x="370" y="192" class="detail">Single inference lock</text>
+
+  <rect class="app" x="246" y="236" width="248" height="62" rx="10"/>
+  <text x="370" y="260" class="node-title">CLI</text>
+  <text x="370" y="281" class="detail">Local image path</text>
+
+  <rect class="app" x="548" y="162" width="230" height="82" rx="10"/>
+  <text x="663" y="189" class="node-title">AnalysisService</text>
+  <text x="663" y="212" class="detail">Lazy model initialization</text>
+  <text x="663" y="231" class="detail">Controlled output directory</text>
+
+  <path class="flow" d="M206 166 H246"/>
+  <path class="flow" d="M494 166 H520 V195 H548"/>
+  <path class="flow" d="M494 267 H532 V224 H548"/>
+
+  <rect class="data" x="864" y="124" width="284" height="98" rx="10"/>
+  <text x="1006" y="153" class="node-title">Local model weights</text>
+  <text x="1006" y="179" class="detail">Mask R-CNN · RTMPose · SAM 2.1</text>
+  <text x="1006" y="201" class="detail">Read-only during inference</text>
+
+  <!-- Pixel input and model weights are distinct from validation references. -->
+  <path class="flow" d="M663 244 V316 H35 V441 H48"/>
+  <text x="50" y="307" class="small">Image pixels</text>
+  <path d="M1006 222 V352 H170" fill="none" stroke="#879a94" stroke-width="1.5" stroke-dasharray="5 5" stroke-linejoin="round"/>
+  <path class="weight-flow" d="M170 352 V386"/>
+  <path class="weight-flow" d="M456 352 V386"/>
+  <path class="weight-flow" d="M742 352 V386"/>
+  <text x="48" y="340" class="section">IMAGE-ONLY INFERENCE</text>
+
+  <rect class="model" x="48" y="386" width="245" height="110" rx="11"/>
+  <text x="170.5" y="418" class="node-title">Mask R-CNN</text>
+  <text x="170.5" y="446" class="detail">Animal instance masks</text>
+  <text x="170.5" y="467" class="detail">and bounding boxes</text>
+
+  <rect class="model" x="334" y="386" width="245" height="110" rx="11"/>
+  <text x="456.5" y="418" class="node-title">RTMPose / AP10K</text>
+  <text x="456.5" y="446" class="detail">Automatic eye keypoints</text>
+  <text x="456.5" y="467" class="detail">Anatomical left / right</text>
+
+  <rect class="model" x="620" y="386" width="245" height="110" rx="11"/>
+  <text x="742.5" y="418" class="node-title">SAM 2.1</text>
+  <text x="742.5" y="446" class="detail">Automatically generated prompts</text>
+  <text x="742.5" y="467" class="detail">Eye segmentation masks</text>
+
+  <rect class="model" x="906" y="386" width="242" height="110" rx="11"/>
+  <text x="1027" y="418" class="node-title">Centroid + distance</text>
+  <text x="1027" y="446" class="detail">Mask centroids · Euclidean distance</text>
+  <text x="1027" y="467" class="detail">Original-image pixels</text>
+
+  <path class="flow" d="M293 441 H334"/>
+  <path class="flow" d="M579 441 H620"/>
+  <path class="flow" d="M865 441 H906"/>
+
+  <rect class="data" x="620" y="530" width="528" height="66" rx="10"/>
+  <text x="884" y="555" class="node-title">Analysis artifacts</text>
+  <text x="884" y="579" class="detail">overlay.png · result.json · measurements.csv · masks.npz</text>
+  <path class="flow" d="M1027 496 V530"/>
+  <text x="48" y="554" class="small">Eye prompts come from predicted keypoints.</text>
+  <text x="48" y="575" class="small">No reference masks, polygons, or coordinates enter inference.</text>
+
+  <!-- Only evaluation receives the human-reviewed references. -->
+  <rect x="24" y="642" width="1152" height="180" rx="15" fill="#f5f2f9" stroke="#e2dce9"/>
+  <text x="48" y="669" class="section" style="fill:#79648e">EVALUATION ONLY</text>
+  <rect x="48" y="688" width="350" height="100" rx="10" fill="#fff6e5" stroke="#c6a55d" stroke-width="1.2"/>
+  <text x="223" y="716" class="node-title" style="fill:#61491a">Human-reviewed references</text>
+  <text x="223" y="743" class="detail" style="fill:#826c3d">COCO body masks + eye polygons</text>
+  <text x="223" y="767" class="detail" style="fill:#826c3d">Annotation origin and review recorded</text>
+
+  <rect x="728" y="688" width="420" height="100" rx="10" fill="#fff" stroke="#a197bd" stroke-width="1.2"/>
+  <text x="938" y="716" class="node-title" style="fill:#483f64">Evaluation</text>
+  <text x="938" y="743" class="detail" style="fill:#736486">IoU / Dice · eye-center error</text>
+  <text x="938" y="767" class="detail" style="fill:#736486">Distance MAE · measurement coverage</text>
+
+  <path class="evaluation-flow" d="M398 738 H728"/>
+  <text x="561" y="725" class="detail" style="fill:#85749e">Reference masks</text>
+  <path class="evaluation-flow" d="M884 596 V688"/>
+  <text x="901" y="632" class="small" style="fill:#85749e">masks.npz + result.json</text>
+
+  <text x="42" y="850" class="small">Reference annotations support evaluation only. Image-plane pixel distances do not imply calibrated physical distances.</text>
+</svg>
