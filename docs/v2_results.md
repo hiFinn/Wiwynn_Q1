@@ -1,6 +1,6 @@
 # 第二版成果與驗證紀錄
 
-本報告區分正式服務推論、已知開發案例、額外 body 驗證及工程部署檢查。第二版已在原兩張圖片以 GPU、CPU 取得完整自動量測；五張固定 body 測試卻仍漏掉 11 隻貓中的 4 隻，與普通 Mask R-CNN v2 相同。**已知案例修復成立，新圖片的全面改善不成立。** 遠端 CI 尚待完成，不以研究原型或第一版 CI 成績代替。
+本報告區分正式服務推論、已知開發案例、額外 body 驗證及工程部署檢查。第二版已在原兩張圖片以 GPU、CPU 及 Linux CPU 容器取得完整自動量測，程式、介面、CI 與解壓後重評均已驗證。依原題兩圖示範及提交項目已具備交卷條件。五張固定 body 測試仍漏掉 11 隻貓中的 4 隻，與普通 Mask R-CNN v2 相同；**已知案例修復成立，新圖片的全面改善不成立，眼距亦尚無新盲測驗證。**
 
 ## 資料角色與結果來源
 
@@ -151,20 +151,42 @@ d4fee63ac8bff5601a3e18008acbb894f0e5697a7426690eef4e7ef93e44a56e
 | 正式 GPU 兩圖 | 已完成，數值如上 |
 | CPU 兩圖與推論耗時 | 已完成，兩圖 `complete`，4 threads 下 15.96／22.51 秒，不含初始化 |
 | 最終全套 Python／UI／lint／依賴檢查 | 正式預設啟用後，351 項 pytest＋20 項子測試、9 項 UI 通過；Ruff 通過，61 個套件依賴相容 |
-| 新版 Docker 與 GitHub Actions | 待發佈後的遠端執行，不能引用第一版通過紀錄代替 |
+| 新版 Docker 與 GitHub Actions | Linux CPU 建置、非 root 啟動及雙圖推論通過；單元／API／UI／lint／依賴工作亦全部成功 |
+| 本機 API／網頁 | API 兩圖及網頁第二張圖片的完整操作實測通過 |
+| ZIP 與離線交付 | 434 個檔案逐檔符合 Git blob；解壓後四條離線重評通過，數值完全重現 |
 | 額外 body 開發 | 已完成，19 TP／1 FP／1 漏檢，P/R=0.95 |
 | 固定五張 body 測試 | 已完成，與基準相同：7 TP／0 FP／4 漏檢；不退步關卡通過但沒有改善 |
 
 新版 smoke 預設逐張處理兩圖，檢查精確 2 cats／4 eye-mask artifacts／3 distances、原始 RGB 雜湊、量測距離重算、JSON／CSV 一致性、PNG 尺寸及下載認證。部署健康檢查或 API 200 本身不足以證明分割、量測或完整任務成功。
 
+本次受測程式 commit 為 [`fadad8b4411b2d4648b5dd31304ef600102cd9b2`](https://github.com/hiFinn/Wiwynn_Q1/commit/fadad8b4411b2d4648b5dd31304ef600102cd9b2)，[GitHub Actions 執行紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47299502671) 的兩項工作均成功：
+
+- [CPU 測試工作](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47299502671/job/144927210202)：351 項 pytest、20 項子測試、9 項 Node UI 測試、Ruff 與依賴檢查通過。
+- [Docker 工作](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47299502671/job/144927818014)：Linux CPU 映像建置、非 root 啟動成功，日誌確認 555705、333772 各有 2 animals／4 eyes／3 measurements，並通過登入、原始 RGB hash、JSON／CSV／PNG 檢查。
+
+後續提交僅記錄上述驗證文件，未改動受測程式。受測版本的 ZIP 預檢逐一比對 434 個檔案與 Git blob，全部相同；壓縮檔不含真實 `.env`、模型權重、`.git`、虛擬環境與快取。解壓後的四條重評在禁止 Git／模型檔讀取、網路連線及 GPU 的條件下完成，保存指標完全重現；執行前仍須安裝所需 Python 套件。
+
 ## 離線重評
 
-在專案根目錄執行：
+在專案根目錄執行第二版已知案例重評：
 
 ```sh
 python scripts/evaluate_v2.py --output outputs/v2-recheck.json
 ```
 
 此命令不載入模型、不重新推論，只從 `results/v2/known_cases/` 的 JSON／NPZ 重建結果，與原始參考標註比較。輸出檔必須不存在。Windows 未啟用虛擬環境時，使用 `.\.venv\Scripts\python.exe` 替代 `python`。
+
+固定 body 測試使用另一個只讀重評入口；`--output` 指向既存結果資料夾，不會寫入或重新推論：
+
+```sh
+python scripts/experiments/evaluate_hybrid_body.py recheck --freeze results/v2/freeze/body_test.json --output results/v2/body_test
+```
+
+解壓後亦已驗證兩條第一版歷史重評：
+
+```sh
+python scripts/evaluate.py --prediction-dir results/development/555705 --image-id 555705 --output outputs/evaluation-development.json
+python scripts/evaluate.py --prediction-dir results/held_out/333772 --image-id 333772 --output outputs/evaluation-held-out.json --allow-heldout
+```
 
 第一版歷史結果仍使用 `scripts/evaluate.py` 及 `baselines/frozen_v1/` 的快照驗證；新結果不能冒用原始保留測試凍結身分。眼部只在兩張已知圖上完成回歸，後續若要宣稱新圖片的眼距能力，需要另建未參與選模的人工覆核眼部資料。

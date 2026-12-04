@@ -4,7 +4,7 @@
 
 專案包含可執行程式、網頁操作介面、FastAPI、CLI、Docker 設定、模型下載與雜湊檢查、測試資料、實際結果及評估程式。[GitHub 儲存庫](https://github.com/hiFinn/Wiwynn_Q1) 為私人儲存庫，需取得存取授權。
 
-**第二版正式 GPU 與 CPU 推論已在兩張已知案例各取得 2 隻貓、4 個眼部遮罩及 3 項距離。新增五張固定 body 測試仍漏掉 11 隻貓中的 4 隻，與普通 Mask R-CNN v2 相同；沒有證明新圖片上的全面改善。** 兩張原始圖片均為第二版已知開發／回歸案例；333772 不再是未使用的測試圖。遠端 CI 尚待完成。
+**第二版正式 GPU、CPU 與 Linux CPU 容器推論已在兩張已知案例各取得 2 隻貓、4 個眼部遮罩及 3 項距離，程式測試、介面與交付檔案驗證完成，依原題兩圖示範及提交項目已具備交卷條件。** 新增五張固定 body 測試仍漏掉 11 隻貓中的 4 隻，與普通 Mask R-CNN v2 相同，沒有證明新圖片上的全面改善。兩張原始圖片均為第二版已知開發／回歸案例；333772 不再是未使用的測試圖，眼距亦尚無新盲測驗證。[本次 CI 紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47299502671)
 
 ## 第二版驗證狀態
 
@@ -14,7 +14,8 @@
 | 新增 10 張 COCO 圖片 | body 開發比較；只有官方動物輪廓參考 | 第二版 TP 19／FP 1／漏檢 1；precision／recall 均 0.95 |
 | 另 5 張固定 COCO 圖片 | 凍結後 body 測試；沒有眼部參考 | TP 7／FP 0／漏檢 4；recall 7/11，只有 3/5 圖的全部 body 配對成功 |
 | 本機 CPU | 正式模型推論 | 兩圖均為 `complete`；4 threads 下約 15.96／22.51 秒，不含初始化 |
-| Docker／CI | 容器、API 與實際推論流程 | 新版遠端完整驗證待完成 |
+| Docker／CI | 容器、API 與實際推論流程 | Linux CPU 映像建置、非 root 啟動及雙圖實際推論全部通過 |
+| 本機 API／網頁與離線交付 | 實際操作與解壓後重評 | API 雙圖、網頁第二張完整操作及四條離線重評通過 |
 
 | 第二版已知案例 | 全參考 body IoU | 全參考 eye IoU | 距離 coverage | 距離 MAE | 最大距離誤差 |
 |---|---:|---:|---:|---:|---:|
@@ -217,6 +218,14 @@ python scripts/evaluate.py --prediction-dir results/held_out/333772 --image-id 3
 
 兩條重評命令會自動使用 [原始程式快照](baselines/frozen_v1/README.md)，亦可明確指定 `--source-root baselines/frozen_v1`。快照保留原凍結來源及設定，評估另驗證原始預測、NPZ、資料 manifest 與標註雜湊；不需 Git 或網路，也不會因這次服務狀態修正而改寫歷史成績。
 
+重新驗證第二版固定五張 body 測試的保存遮罩、逐圖指標、彙總與接受判定：
+
+```sh
+python scripts/experiments/evaluate_hybrid_body.py recheck --freeze results/v2/freeze/body_test.json --output results/v2/body_test
+```
+
+此處 `--output` 指向既存測試資料夾；`recheck` 只讀取及重算，不改檔案或重新推論。上述四類重評皆已在解壓後專案通過，不需 Git、模型權重、網路或 GPU，但需先安裝所需 Python 套件。
+
 333772 僅在第一版原始實驗中具有保留測試角色；第二版已用它診斷及選擇方案，新輸出不能交給歷史重評流程冒充原凍結結果。CPU FP32 與 GPU BF16 等執行精度可能造成差異，不能要求每個浮點數完全一致。
 
 新增資料的固定選取、10 張開發／5 張 body 測試分工、候選凍結及接受條件見 [第二版驗證規劃](docs/v2_protocol.md)。驗證新增圖片的檔案、尺寸與 SHA256：
@@ -248,7 +257,7 @@ docker compose down
 
 `.env` 的 `PORT` 控制 Compose 的主機連接埠；本機 Uvicorn 則須同步調整 `--port`。容器內仍使用 8000。預設容器為 CPU 版，沒有宣稱 CUDA 容器支援已驗證。
 
-第二版 CI 已設定以 Linux CPU 建置映像、非 root 啟動，並依序推論兩張已知回歸圖；每張均檢查 2 隻貓、4 個眼部遮罩、3 項距離、原圖 RGB 雜湊與 JSON／CSV／疊圖下載。**新版遠端 CI 尚待執行，不能沿用第一版通過紀錄當作新版已驗證。** 第一版修復的 [歷史 CI](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47288527080) 僅代表當時版本。此 Windows 開發機沒有 Docker；CPU 容器驗證需以遠端執行紀錄為準。
+第二版已在 GitHub Actions 完成 Linux CPU 映像建置、非 root 啟動及雙圖真實推論。555705 與 333772 各取得 2 隻貓、4 個眼部遮罩、3 項距離；登入、原圖 RGB 雜湊、JSON／CSV 一致性與 PNG 下載／尺寸檢查全部通過。[Docker 驗證紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47299502671/job/144927818014) 對應程式版本 [`fadad8b`](https://github.com/hiFinn/Wiwynn_Q1/commit/fadad8b4411b2d4648b5dd31304ef600102cd9b2)。此 Windows 開發機沒有 Docker；遠端以 `docker run` 啟動，Compose 使用方式另列於上方。
 
 ## 資料、CSV 與授權來源
 
@@ -273,7 +282,9 @@ node --test tests/test_ui.cjs
 
 第二版正式預設設定已啟用後，本機全套 **351 項 pytest 與 20 項子測試、9 項前端回歸通過**，Ruff 與依賴一致性檢查通過（61 個已安裝套件相容）。GPU／CPU 真實模型結果及固定 body 測試另列於 [第二版成果報告](docs/v2_results.md)；程式測試通過不等於新圖片沒有漏檢。前端測試需安裝 Node.js，Python 服務本身不依賴 Node.js。
 
-[GitHub Actions 設定](.github/workflows/ci.yml) 包含 CPU 單元／API 測試、前端狀態回歸及雙圖 Docker 真實推論。歷史環境修復結果保留於 [狀態修復摘要](results/status_fix/regression_summary.json) 與 [第一版成果報告](docs/results.md)，不代表第二版測試狀態。程式、文件及推論完成度也不等於已證明所有 COCO 圖片上的分割與量測準確度。
+[GitHub Actions](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47299502671) 的 CPU 測試與 Docker 工作均成功；[CPU 測試紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47299502671/job/144927210202) 確認同樣的 351 項 pytest、20 項子測試、9 項前端測試、Ruff 及依賴檢查通過。受測程式版本為 [`fadad8b4411b2d4648b5dd31304ef600102cd9b2`](https://github.com/hiFinn/Wiwynn_Q1/commit/fadad8b4411b2d4648b5dd31304ef600102cd9b2)，後續提交僅補充本次驗證文件。本機 API 雙圖推論及網頁第二張圖片的完整操作亦已實測通過。
+
+受測版本的交付 ZIP 預檢包含 434 個檔案，逐檔內容雜湊皆符合 Git blob；不含真實 `.env`、權重、`.git`、虛擬環境或快取。解壓後完成第二版已知兩圖、固定 body 測試、第一版開發與第一版保留結果四條離線重評，保存數值完全重現。歷史環境修復紀錄仍保留於 [狀態修復摘要](results/status_fix/regression_summary.json) 與 [第一版成果報告](docs/results.md)。交付與測試完成不等於已證明所有 COCO 圖片上的分割與量測準確度。
 
 ## 專案目錄
 
