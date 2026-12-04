@@ -1,0 +1,63 @@
+{
+  "image_id": 409867,
+  "image_rgb_sha256": "2a7075a84bdbc71fbbff9f29696d3749bd823422e82e4eb64712eaa0f7289091",
+  "image_sha256": "1ab2da55c02fdcadfdf354add82500fcd5edb1e7a122bed15b89db29438680f3",
+  "image": {
+    "width": 428,
+    "height": 640
+  },
+  "inference_seconds": 0.15436489999956393,
+  "model_info": {
+    "body": "Torchvision Mask R-CNN ResNet50-FPN V2 / COCO_V1",
+    "body_model": "maskrcnn_resnet50_fpn_v2",
+    "body_weights_file": "maskrcnn_resnet50_fpn_v2_coco.pth",
+    "pose": "RTMPose-m AP-10K / official ONNX, 256x256",
+    "pose_background": "original",
+    "pose_mask_dilation_radius": 5,
+    "pose_flip_test": false,
+    "eyes": "SAM 2.1 Hiera Tiny / automatically generated point+box prompts",
+    "device": "cuda",
+    "supported_species": [
+      "cat"
+    ],
+    "inference_inputs": "image pixels only; no reference labels or manual clicks",
+    "anatomical_sides": "AP-10K model keypoints: index 0=left, index 1=right",
+    "head_guidance": false
+  },
+  "instance_guidance": {
+    "enabled": false,
+    "status": "disabled",
+    "unresolved_groups": [],
+    "unmatched_heads": [],
+    "head_candidates": [],
+    "heads": [],
+    "associations": {},
+    "body_groups": []
+  },
+  "predictions": [
+    {
+      "id": "animal_1",
+      "category": "cat",
+      "bbox_xyxy": [
+        60.637332916259766,
+        497.1098327636719,
+        141.38381958007812,
+        607.9908447265625
+      ],
+      "score": 0.9971274733543396,
+      "mask_key": "animal_1"
+    },
+    {
+      "id": "animal_2",
+      "category": "cat",
+      "bbox_xyxy": [
+        302.3336181640625,
+        494.3001403808594,
+        375.2127380371094,
+        617.2155151367188
+      ],
+      "score": 0.9982736110687256,
+      "mask_key": "animal_2"
+    }
+  ]
+}

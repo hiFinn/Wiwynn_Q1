@@ -1,0 +1,241 @@
+{
+  "image_id": 39769,
+  "image_rgb_sha256": "8050ada414034a490fc2bd6ed13a8d78b7d2ce7d896ba4fcd4651317b9471efe",
+  "image_sha256": "dea9e7ef97386345f7cff32f9055da4982da5471c48d575146c796ab4563b04e",
+  "image": {
+    "width": 640,
+    "height": 480
+  },
+  "inference_seconds": 1.1467836000001626,
+  "model_info": {
+    "body": "Torchvision Mask R-CNN ResNet50-FPN V2 / COCO_V1",
+    "body_model": "maskrcnn_resnet50_fpn_v2",
+    "body_weights_file": "maskrcnn_resnet50_fpn_v2_coco.pth",
+    "pose": "RTMPose-m AP-10K / official ONNX, 256x256",
+    "pose_background": "original",
+    "pose_mask_dilation_radius": 5,
+    "pose_flip_test": false,
+    "eyes": "SAM 2.1 Hiera Tiny / automatically generated point+box prompts",
+    "device": "cuda",
+    "supported_species": [
+      "cat"
+    ],
+    "inference_inputs": "image pixels only; no reference labels or manual clicks",
+    "anatomical_sides": "AP-10K model keypoints: index 0=left, index 1=right",
+    "head_guidance": true,
+    "instance_guidance": {
+      "head_detector": {
+        "name": "Grounding DINO Tiny / fixed cat-head text prompt",
+        "repo_id": "IDEA-Research/grounding-dino-tiny",
+        "source": "https://huggingface.co/IDEA-Research/grounding-dino-tiny",
+        "weights_file": "C:\\Users\\Finn\\Desktop\\Wiwynn_Q1\\models\\grounding_dino_tiny\\model.safetensors",
+        "prompt": "cat head.",
+        "threshold": 0.25,
+        "text_threshold": 0.25,
+        "device": "cuda",
+        "local_files_only": true,
+        "safetensors_only": true,
+        "coordinates": "original-image continuous xyxy, clipped to [0,width] x [0,height]",
+        "selection": "all threshold-passing proposals; geometric filtering is separate"
+      },
+      "supported_species": [
+        "cat"
+      ],
+      "association": "head center in body mask or head-box mask coverage >= 0.5",
+      "association_ranking": "center, smaller body mask, coverage, body score, input order",
+      "head_filter": {
+        "containment_threshold": 0.9,
+        "minimum_outer_area_ratio": 1.8,
+        "nms_iou_threshold": 0.5
+      },
+      "body_sam_checkpoint": "sam2.1_hiera_large.pt",
+      "body_sam_config": "configs/sam2.1/sam2.1_hiera_l.yaml",
+      "body_sam_loaded_lazily": true,
+      "body_sam_mask_threshold": 0.0,
+      "body_sam_prompts": "positive own head center; all other head centers negative; unambiguous outer box only",
+      "body_sam_selection": "highest finite SAM score after head ownership and area > head-box area",
+      "split_policy": "all heads must have valid masks; otherwise retain one unresolved body and abstain",
+      "pose_bbox_source": "associated predicted head; original body box when no associated head"
+    }
+  },
+  "instance_guidance": {
+    "enabled": true,
+    "status": "ok",
+    "unresolved_groups": [],
+    "unmatched_heads": [],
+    "head_candidates": [
+      {
+        "index": 0,
+        "bbox": [
+          344.10986328125,
+          22.839975357055664,
+          637.6815185546875,
+          373.58538818359375
+        ],
+        "score": 0.5139058232307434,
+        "label": "cat head",
+        "status": "kept",
+        "reason": null,
+        "suppressed_by": null,
+        "contained_candidate_indices": []
+      },
+      {
+        "index": 1,
+        "bbox": [
+          11.677370071411133,
+          51.433223724365234,
+          316.76239013671875,
+          472.7371826171875
+        ],
+        "score": 0.2878298759460449,
+        "label": "cat",
+        "status": "rejected",
+        "reason": "contains_smaller_head",
+        "suppressed_by": null,
+        "contained_candidate_indices": [
+          2
+        ]
+      },
+      {
+        "index": 2,
+        "bbox": [
+          216.42230224609375,
+          52.46802520751953,
+          312.46368408203125,
+          140.6016082763672
+        ],
+        "score": 0.2768864929676056,
+        "label": "head",
+        "status": "kept",
+        "reason": null,
+        "suppressed_by": null,
+        "contained_candidate_indices": []
+      }
+    ],
+    "heads": [
+      {
+        "bbox": [
+          216.42230224609375,
+          52.46802520751953,
+          312.46368408203125,
+          140.6016082763672
+        ],
+        "score": 0.2768864929676056,
+        "label": "head",
+        "candidate_index": 2,
+        "index": 0
+      },
+      {
+        "bbox": [
+          344.10986328125,
+          22.839975357055664,
+          637.6815185546875,
+          373.58538818359375
+        ],
+        "score": 0.5139058232307434,
+        "label": "cat head",
+        "candidate_index": 0,
+        "index": 1
+      }
+    ],
+    "associations": {
+      "minimum_mask_coverage": 0.5,
+      "head_to_body": [
+        1,
+        0
+      ],
+      "body_to_heads": [
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "pairs": [
+        {
+          "body_index": 0,
+          "head_index": 0,
+          "center_in_mask": false,
+          "mask_coverage": 0.0,
+          "body_area_px": 59395,
+          "eligible": false
+        },
+        {
+          "body_index": 0,
+          "head_index": 1,
+          "center_in_mask": true,
+          "mask_coverage": 0.5739312770562771,
+          "body_area_px": 59395,
+          "eligible": true
+        },
+        {
+          "body_index": 1,
+          "head_index": 0,
+          "center_in_mask": true,
+          "mask_coverage": 0.6586354685509093,
+          "body_area_px": 50134,
+          "eligible": true
+        },
+        {
+          "body_index": 1,
+          "head_index": 1,
+          "center_in_mask": false,
+          "mask_coverage": 0.0,
+          "body_area_px": 50134,
+          "eligible": false
+        }
+      ],
+      "unmatched_head_indices": []
+    },
+    "body_groups": [
+      {
+        "source_body_index": 0,
+        "head_indices": [
+          1
+        ],
+        "split_prompts": [],
+        "status": "head_guided"
+      },
+      {
+        "source_body_index": 1,
+        "head_indices": [
+          0
+        ],
+        "split_prompts": [],
+        "status": "head_guided"
+      }
+    ],
+    "head_filter_parameters": {
+      "containment_threshold": 0.9,
+      "minimum_outer_area_ratio": 1.8,
+      "nms_iou_threshold": 0.5
+    }
+  },
+  "predictions": [
+    {
+      "id": "animal_1",
+      "category": "cat",
+      "bbox_xyxy": [
+        12.276398658752441,
+        54.795284271240234,
+        322.5982360839844,
+        464.1695861816406
+      ],
+      "score": 0.9960106611251831,
+      "mask_key": "animal_1"
+    },
+    {
+      "id": "animal_2",
+      "category": "cat",
+      "bbox_xyxy": [
+        347.4285888671875,
+        18.97412109375,
+        638.5502319335938,
+        370.3664855957031
+      ],
+      "score": 0.9989225268363953,
+      "mask_key": "animal_2"
+    }
+  ]
+}

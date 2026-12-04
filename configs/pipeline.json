@@ -1,4 +1,8 @@
 {
+  "body_model": "maskrcnn_resnet50_fpn_v2",
+  "head_guidance": true,
+  "pose_background": "original",
+  "pose_flip_test": false,
   "body_score_threshold": 0.65,
   "body_mask_threshold": 0.5,
   "pose_score_threshold": 0.2,

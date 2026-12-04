@@ -1,0 +1,108 @@
+{
+  "protocol": {
+    "created_at_utc": "2026-12-04T08:03:45.201095+00:00",
+    "role": "known_development_comparison_not_blind_test",
+    "image_ids": [
+      555705,
+      333772
+    ],
+    "checkpoint_sha256": "2647878d5dfa5098f2f8649825738a9345572bae2d4350a2468587ece47dd318",
+    "sam_config": "configs/sam2.1/sam2.1_hiera_l.yaml",
+    "body_box_modes": [
+      "smallest_outer",
+      "unambiguous_outer"
+    ],
+    "body_selection": "prompt_consistent",
+    "pose_region": "automatic_head",
+    "pose_background": "original",
+    "pose_flip_test": false,
+    "eye_sam": "unchanged SAM 2.1 Tiny",
+    "inference_uses_reference_data": false
+  },
+  "runs": [
+    {
+      "mode": "smallest_outer",
+      "image_id": 555705,
+      "status": "complete",
+      "animals": 2,
+      "body_iou": 0.9362300097530548,
+      "eye_iou": 0.7797935339308579,
+      "distances": {
+        "total_case_count": 3,
+        "expected_count": 3,
+        "available_count": 3,
+        "unavailable_count": 0,
+        "coverage": 1.0,
+        "mae_px": 0.31851617201085247,
+        "rmse_px": 0.38828468668759913,
+        "max_absolute_error_px": 0.5784206040834761,
+        "mean_relative_error_percent": 0.4229517072955131,
+        "relative_error_count": 3,
+        "zero_reference_distance_count": 0
+      }
+    },
+    {
+      "mode": "smallest_outer",
+      "image_id": 333772,
+      "status": "complete",
+      "animals": 2,
+      "body_iou": 0.7349613106773452,
+      "eye_iou": 0.7328557652569224,
+      "distances": {
+        "total_case_count": 3,
+        "expected_count": 3,
+        "available_count": 3,
+        "unavailable_count": 0,
+        "coverage": 1.0,
+        "mae_px": 0.7138755048343887,
+        "rmse_px": 0.8687806182260447,
+        "max_absolute_error_px": 1.092930407556107,
+        "mean_relative_error_percent": 2.816399531474626,
+        "relative_error_count": 3,
+        "zero_reference_distance_count": 0
+      }
+    },
+    {
+      "mode": "unambiguous_outer",
+      "image_id": 555705,
+      "status": "complete",
+      "animals": 2,
+      "body_iou": 0.9362300097530548,
+      "eye_iou": 0.7797935339308579,
+      "distances": {
+        "total_case_count": 3,
+        "expected_count": 3,
+        "available_count": 3,
+        "unavailable_count": 0,
+        "coverage": 1.0,
+        "mae_px": 0.31851617201085247,
+        "rmse_px": 0.38828468668759913,
+        "max_absolute_error_px": 0.5784206040834761,
+        "mean_relative_error_percent": 0.4229517072955131,
+        "relative_error_count": 3,
+        "zero_reference_distance_count": 0
+      }
+    },
+    {
+      "mode": "unambiguous_outer",
+      "image_id": 333772,
+      "status": "complete",
+      "animals": 2,
+      "body_iou": 0.7456986257648457,
+      "eye_iou": 0.7328557652569224,
+      "distances": {
+        "total_case_count": 3,
+        "expected_count": 3,
+        "available_count": 3,
+        "unavailable_count": 0,
+        "coverage": 1.0,
+        "mae_px": 0.7138755048343887,
+        "rmse_px": 0.8687806182260447,
+        "max_absolute_error_px": 1.092930407556107,
+        "mean_relative_error_percent": 2.816399531474626,
+        "relative_error_count": 3,
+        "zero_reference_distance_count": 0
+      }
+    }
+  ]
+}

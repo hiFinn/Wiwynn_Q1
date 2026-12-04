@@ -1,0 +1,10 @@
+{
+  "status": "completed",
+  "started_at_utc": "2026-12-04T08:23:39.837345+00:00",
+  "freeze_sha256": "409091b22de85e56050a76f1dd2d3b974d3e207cb581bc6e1e5482ae61ef8670",
+  "freeze_file": "results/v2/freeze/body_test.json",
+  "output": "results/v2/body_test",
+  "policy": "One paired test attempt per fixed cohort, independent of freeze filename; failures remain recorded and are not silently retried.",
+  "finished_at_utc": "2026-12-04T08:24:02.539568+00:00",
+  "comparison_sha256": "49a101cb925fa8bcb4d2f17373fad08d183c2a41dac8166b6729ff138d1e30ed"
+}

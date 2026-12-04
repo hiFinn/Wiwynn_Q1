@@ -1,0 +1,21 @@
+{
+  "role": "Source snapshots before research runtime and frozen-v1 config cleanup; historical experiment protocols and outputs remain unchanged",
+  "files": [
+    {
+      "file": "diagnose_v1.py",
+      "sha256": "7fc2c7e7dc645fb4ba81819a0c06262c5afa6aa112cdd7064ff576c16192e6c7"
+    },
+    {
+      "file": "grounded_head_pipeline.py",
+      "sha256": "0dd327aa297e29509af1319c6b2a3adb3fec3d23c84b75b1683b3b722c09787b"
+    },
+    {
+      "file": "grounded_body_partition.py",
+      "sha256": "62552a13186282c81199f7c6a470cc538432be237c6df670a04fd17e51c79db0"
+    },
+    {
+      "file": "grounding_dino_probe.py",
+      "sha256": "ea8343d3f427ef3c4774c5eb481d234bf8948832b6e1adf4f77f7d35f8762760"
+    }
+  ]
+}

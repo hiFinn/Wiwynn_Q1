@@ -1,0 +1,462 @@
+{
+  "schema_version": "1.0",
+  "selection_file": "selection.json",
+  "selection_sha256": "5595d200a7a77bba367497fd53ec2b63c68e1c1b59e7df9c2a122946ea98c33f",
+  "body_annotations_file": "coco_instances.json",
+  "body_annotations_sha256": "998ece2fec822573782175ffcee78d3f05a44a179628f1fc0f844219c039072f",
+  "source_full_annotations_sha256": "e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f",
+  "reference_scope": "Official body instance polygons only; no reviewed eye masks or eye-distance references.",
+  "images": [
+    {
+      "coco_image_id": 39769,
+      "split": "development_body",
+      "image_file": "images/000000039769.jpg",
+      "image_sha256": "dea9e7ef97386345f7cff32f9055da4982da5471c48d575146c796ab4563b04e",
+      "width": 640,
+      "height": 480,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        2190839,
+        2190842
+      ],
+      "official_image_metadata": {
+        "license": 5,
+        "file_name": "000000039769.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000039769.jpg",
+        "height": 480,
+        "width": 640,
+        "date_captured": "2013-11-18 00:26:07",
+        "flickr_url": "http://farm1.staticflickr.com/60/210383891_f91a89fd5e_z.jpg",
+        "id": 39769
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000039769.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-sa/2.0/",
+        "id": 5,
+        "name": "Attribution-ShareAlike License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 49810,
+      "split": "development_body",
+      "image_file": "images/000000049810.jpg",
+      "image_sha256": "d8fd48490a34f0f1e206a6206653881036e889e79c022f1ef97fb05dafdccf9a",
+      "width": 640,
+      "height": 424,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        52987,
+        53064
+      ],
+      "official_image_metadata": {
+        "license": 3,
+        "file_name": "000000049810.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000049810.jpg",
+        "height": 424,
+        "width": 640,
+        "date_captured": "2013-11-17 20:20:56",
+        "flickr_url": "http://farm9.staticflickr.com/8110/8524218186_581f97d852_z.jpg",
+        "id": 49810
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000049810.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/",
+        "id": 3,
+        "name": "Attribution-NonCommercial-NoDerivs License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 63552,
+      "split": "development_body",
+      "image_file": "images/000000063552.jpg",
+      "image_sha256": "a3a0b0e84709ed08012ed3fa37b2d6bc0d45546560c750f8e9de921c0a2de406",
+      "width": 640,
+      "height": 586,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        50134,
+        2174541
+      ],
+      "official_image_metadata": {
+        "license": 1,
+        "file_name": "000000063552.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000063552.jpg",
+        "height": 586,
+        "width": 640,
+        "date_captured": "2013-11-17 20:27:13",
+        "flickr_url": "http://farm5.staticflickr.com/4044/4395359253_be5749bf2c_z.jpg",
+        "id": 63552
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000063552.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+        "id": 1,
+        "name": "Attribution-NonCommercial-ShareAlike License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 77396,
+      "split": "development_body",
+      "image_file": "images/000000077396.jpg",
+      "image_sha256": "58a4aa081452ad2930aba0d5c716615aaede8e43a6e80a456132877d318991af",
+      "width": 640,
+      "height": 480,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        47243,
+        47837
+      ],
+      "official_image_metadata": {
+        "license": 1,
+        "file_name": "000000077396.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000077396.jpg",
+        "height": 480,
+        "width": 640,
+        "date_captured": "2013-11-15 23:19:17",
+        "flickr_url": "http://farm2.staticflickr.com/1323/1048701609_96957c2f0c_z.jpg",
+        "id": 77396
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000077396.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+        "id": 1,
+        "name": "Attribution-NonCommercial-ShareAlike License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 117374,
+      "split": "fixed_body_test",
+      "image_file": "images/000000117374.jpg",
+      "image_sha256": "d5af6e66ee264eae5e041c5894be1ff7d78141b1aeccc13b7115cf4bd96ebfcb",
+      "width": 640,
+      "height": 428,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        52095,
+        2066662
+      ],
+      "official_image_metadata": {
+        "license": 5,
+        "file_name": "000000117374.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000117374.jpg",
+        "height": 428,
+        "width": 640,
+        "date_captured": "2013-11-16 23:13:48",
+        "flickr_url": "http://farm9.staticflickr.com/8468/8144608869_655919484a_z.jpg",
+        "id": 117374
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000117374.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-sa/2.0/",
+        "id": 5,
+        "name": "Attribution-ShareAlike License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 187236,
+      "split": "development_body",
+      "image_file": "images/000000187236.jpg",
+      "image_sha256": "543862a94b3b567ad38d1ee56271634e07849bb42609d7d5adfd4b3d23c9acb2",
+      "width": 640,
+      "height": 480,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        48073,
+        1816521
+      ],
+      "official_image_metadata": {
+        "license": 1,
+        "file_name": "000000187236.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000187236.jpg",
+        "height": 480,
+        "width": 640,
+        "date_captured": "2013-11-17 19:25:50",
+        "flickr_url": "http://farm2.staticflickr.com/1067/4734067079_b4646f92b7_z.jpg",
+        "id": 187236
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000187236.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+        "id": 1,
+        "name": "Attribution-NonCommercial-ShareAlike License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 375493,
+      "split": "fixed_body_test",
+      "image_file": "images/000000375493.jpg",
+      "image_sha256": "00d649a45082e0a1fada27c1c603f0ca4a70a63f34c5f1bc349ef9777bff6a70",
+      "width": 640,
+      "height": 480,
+      "animal_count": 3,
+      "animal_annotation_ids": [
+        47199,
+        52168,
+        2066637
+      ],
+      "official_image_metadata": {
+        "license": 5,
+        "file_name": "000000375493.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000375493.jpg",
+        "height": 480,
+        "width": 640,
+        "date_captured": "2013-11-16 23:37:24",
+        "flickr_url": "http://farm1.staticflickr.com/33/38514047_b57c0ced5e_z.jpg",
+        "id": 375493
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000375493.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-sa/2.0/",
+        "id": 5,
+        "name": "Attribution-ShareAlike License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 398810,
+      "split": "fixed_body_test",
+      "image_file": "images/000000398810.jpg",
+      "image_sha256": "8aac5f2b5a2fea5512f8c5d4fc0a0355d66b527fa9d495ae0c0362129db292bc",
+      "width": 500,
+      "height": 500,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        49533,
+        51110
+      ],
+      "official_image_metadata": {
+        "license": 3,
+        "file_name": "000000398810.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000398810.jpg",
+        "height": 500,
+        "width": 500,
+        "date_captured": "2013-11-17 20:43:47",
+        "flickr_url": "http://farm4.staticflickr.com/3166/2876895878_b65e534505_z.jpg",
+        "id": 398810
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000398810.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/",
+        "id": 3,
+        "name": "Attribution-NonCommercial-NoDerivs License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 402473,
+      "split": "development_body",
+      "image_file": "images/000000402473.jpg",
+      "image_sha256": "69f89d6052178b9708bb241e0287fc7508cf971c41700414b0358494c648cbce",
+      "width": 640,
+      "height": 480,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        47325,
+        273417
+      ],
+      "official_image_metadata": {
+        "license": 1,
+        "file_name": "000000402473.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000402473.jpg",
+        "height": 480,
+        "width": 640,
+        "date_captured": "2013-11-15 00:00:15",
+        "flickr_url": "http://farm3.staticflickr.com/2049/2238407255_2cf67c69d6_z.jpg",
+        "id": 402473
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000402473.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+        "id": 1,
+        "name": "Attribution-NonCommercial-ShareAlike License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 409867,
+      "split": "fixed_body_test",
+      "image_file": "images/000000409867.jpg",
+      "image_sha256": "1ab2da55c02fdcadfdf354add82500fcd5edb1e7a122bed15b89db29438680f3",
+      "width": 428,
+      "height": 640,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        48941,
+        50207
+      ],
+      "official_image_metadata": {
+        "license": 3,
+        "file_name": "000000409867.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000409867.jpg",
+        "height": 640,
+        "width": 428,
+        "date_captured": "2013-11-17 20:34:33",
+        "flickr_url": "http://farm4.staticflickr.com/3561/3416956061_aa82af1ef4_z.jpg",
+        "id": 409867
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000409867.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/",
+        "id": 3,
+        "name": "Attribution-NonCommercial-NoDerivs License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 411665,
+      "split": "development_body",
+      "image_file": "images/000000411665.jpg",
+      "image_sha256": "062326d314aaea6fc36f5d3c2472bfb4359a8acbff9ce72c866e94687d78f072",
+      "width": 640,
+      "height": 427,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        49170,
+        52181
+      ],
+      "official_image_metadata": {
+        "license": 1,
+        "file_name": "000000411665.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000411665.jpg",
+        "height": 427,
+        "width": 640,
+        "date_captured": "2013-11-17 20:28:36",
+        "flickr_url": "http://farm3.staticflickr.com/2397/2307135171_799e451a0d_z.jpg",
+        "id": 411665
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000411665.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+        "id": 1,
+        "name": "Attribution-NonCommercial-ShareAlike License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 413395,
+      "split": "development_body",
+      "image_file": "images/000000413395.jpg",
+      "image_sha256": "e101bdf508bf0a74adb38301dc97cb0612fa95a84e2a660eb97749b31edec18a",
+      "width": 640,
+      "height": 421,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        52750,
+        52837
+      ],
+      "official_image_metadata": {
+        "license": 1,
+        "file_name": "000000413395.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000413395.jpg",
+        "height": 421,
+        "width": 640,
+        "date_captured": "2013-11-17 18:06:00",
+        "flickr_url": "http://farm2.staticflickr.com/1046/1358200056_5858eaf239_z.jpg",
+        "id": 413395
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000413395.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+        "id": 1,
+        "name": "Attribution-NonCommercial-ShareAlike License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 478393,
+      "split": "fixed_body_test",
+      "image_file": "images/000000478393.jpg",
+      "image_sha256": "d4e33edd4dceb51ec2e923b69c98baeda594348bd1d6b91df47a87d02c58fdc7",
+      "width": 480,
+      "height": 640,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        47102,
+        49313
+      ],
+      "official_image_metadata": {
+        "license": 1,
+        "file_name": "000000478393.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000478393.jpg",
+        "height": 640,
+        "width": 480,
+        "date_captured": "2013-11-17 16:16:01",
+        "flickr_url": "http://farm5.staticflickr.com/4115/4859291760_af67f36402_z.jpg",
+        "id": 478393
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000478393.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+        "id": 1,
+        "name": "Attribution-NonCommercial-ShareAlike License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 551815,
+      "split": "development_body",
+      "image_file": "images/000000551815.jpg",
+      "image_sha256": "f1fda041005eea061444485aeb8f0007bd286e8bd13f916157436caf8d6e6a6b",
+      "width": 640,
+      "height": 480,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        49017,
+        49171
+      ],
+      "official_image_metadata": {
+        "license": 1,
+        "file_name": "000000551815.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000551815.jpg",
+        "height": 480,
+        "width": 640,
+        "date_captured": "2013-11-17 19:56:34",
+        "flickr_url": "http://farm3.staticflickr.com/2151/2126259110_79df1cde52_z.jpg",
+        "id": 551815
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000551815.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+        "id": 1,
+        "name": "Attribution-NonCommercial-ShareAlike License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    },
+    {
+      "coco_image_id": 570664,
+      "split": "development_body",
+      "image_file": "images/000000570664.jpg",
+      "image_sha256": "34579fb585399d271b1530f0f9171fa5b7170f8e6abd8a4bd90c6569904e3967",
+      "width": 500,
+      "height": 333,
+      "animal_count": 2,
+      "animal_annotation_ids": [
+        49525,
+        1816483
+      ],
+      "official_image_metadata": {
+        "license": 5,
+        "file_name": "000000570664.jpg",
+        "coco_url": "http://images.cocodataset.org/val2017/000000570664.jpg",
+        "height": 333,
+        "width": 500,
+        "date_captured": "2013-11-17 16:35:56",
+        "flickr_url": "http://farm1.staticflickr.com/208/508728978_915f97d63a_z.jpg",
+        "id": 570664
+      },
+      "download_url": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000570664.jpg",
+      "license": {
+        "url": "http://creativecommons.org/licenses/by-sa/2.0/",
+        "id": 5,
+        "name": "Attribution-ShareAlike License"
+      },
+      "eye_reference_status": "unannotated_not_human_reviewed"
+    }
+  ]
+}

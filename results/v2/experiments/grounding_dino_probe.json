@@ -1,0 +1,114 @@
+{
+  "protocol": {
+    "created_at_utc": "2026-12-04T07:47:17.286139+00:00",
+    "repo_id": "IDEA-Research/grounding-dino-tiny",
+    "prompt": "a cat.",
+    "threshold": 0.25,
+    "text_threshold": 0.25,
+    "image_ids": [
+      555705,
+      333772
+    ],
+    "device": "cuda",
+    "precision": "float32",
+    "reference_labels_used_for_inference": false,
+    "new_blind_test": false,
+    "postprocessing": "official HF grounded detection; no additional NMS or count rules",
+    "script_sha256": "197b91052a1b8d999e13fec1e5217a785c66c365a6267ae5e3a6c3781485fca3",
+    "isolated_packages": {
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "colorama": "0.4.6",
+      "filelock": "4.3.2",
+      "fsspec": "2026.9.0",
+      "huggingface-hub": "0.36.0",
+      "idna": "3.21",
+      "numpy": "2.5.5",
+      "packaging": "26.4",
+      "PyYAML": "6.0.4",
+      "regex": "2026.12.2",
+      "requests": "2.34.2",
+      "safetensors": "0.7.0",
+      "tokenizers": "0.22.2",
+      "tqdm": "4.70.1",
+      "transformers": "4.57.3",
+      "typing_extensions": "4.16.0",
+      "urllib3": "2.8.0"
+    }
+  },
+  "model": {
+    "repo_id": "IDEA-Research/grounding-dino-tiny",
+    "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+    "license": "apache-2.0",
+    "file_sha256": {
+      "added_tokens.json": "909e96cb32d92ce728a01bc99850cbba26196d74115c17ebeb019275412588f2",
+      "config.json": "eec82c5ab66e16df12a9a212e68ac011779927c2536cf9078658e35d85f0c67a",
+      "model.safetensors": "1a2412ef99bd74bcd3c2a246fa1e48581f8889a1300c9051974741314fc042f3",
+      "preprocessor_config.json": "8454179ba95e2ad22947835aad7b45862a601fc0055ab88bf1ee70892d3aea60",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "tokenizer_config.json": "d40ab645b68211910b9170d22433d43186a6ec8ee6fd10ba170524b25bf4fb56",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "upstream_safetensors_sha256": "1a2412ef99bd74bcd3c2a246fa1e48581f8889a1300c9051974741314fc042f3",
+    "safetensors_only": true
+  },
+  "torch": "2.6.0+cu124",
+  "inference_script_sha256": "6e9ef91c2cfe77c8e98c99385713fa1e11590ced2442870bb8b33459b6372bc4",
+  "results": [
+    {
+      "image_id": 555705,
+      "image_sha256": "33cbe32cfb91e75486c65ad18c5ae9e824127512a41a785e470fe418af1bca1b",
+      "image_size": [
+        640,
+        371
+      ],
+      "count": 2,
+      "boxes": [
+        [
+          4.2601776123046875,
+          52.302188873291016,
+          330.56585693359375,
+          303.7515563964844
+        ],
+        [
+          316.97088623046875,
+          19.84335708618164,
+          637.7346801757812,
+          310.80908203125
+        ]
+      ],
+      "scores": [
+        0.5591499209403992,
+        0.4169100821018219
+      ],
+      "labels": [
+        "a cat",
+        "a cat"
+      ]
+    },
+    {
+      "image_id": 333772,
+      "image_sha256": "45abc24e5d525f4da47cafca857b5db9b08e8b4ee7fe03bcd3d6b2683ebfbcc7",
+      "image_size": [
+        500,
+        375
+      ],
+      "count": 1,
+      "boxes": [
+        [
+          67.03461456298828,
+          124.26013946533203,
+          449.7667541503906,
+          350.8699645996094
+        ]
+      ],
+      "scores": [
+        0.6555885076522827
+      ],
+      "labels": [
+        "a cat"
+      ]
+    }
+  ]
+}

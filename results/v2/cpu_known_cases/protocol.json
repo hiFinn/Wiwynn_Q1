@@ -1,0 +1,69 @@
+{
+  "created_at_utc": "2026-12-04T08:20:02.840034+00:00",
+  "role": "known_development_regression_not_new_blind_test",
+  "image_ids": [
+    555705,
+    333772
+  ],
+  "config": {
+    "body_model": "maskrcnn_resnet50_fpn_v2",
+    "head_guidance": true,
+    "pose_background": "original",
+    "pose_flip_test": false,
+    "body_score_threshold": 0.65,
+    "body_mask_threshold": 0.5,
+    "pose_score_threshold": 0.2,
+    "sam_mask_threshold": 0.0,
+    "max_animals": 20,
+    "eye_crop_radius_in_eye_distances": 0.65,
+    "eye_box_half_width_in_eye_distances": 0.23,
+    "eye_box_half_height_in_eye_distances": 0.2,
+    "minimum_eye_distance_px": 6.0,
+    "minimum_eye_area_px": 3,
+    "maximum_eye_area_fraction": 0.5,
+    "minimum_sam_predicted_iou": 0.25
+  },
+  "config_sha256": "d4fee63ac8bff5601a3e18008acbb894f0e5697a7426690eef4e7ef93e44a56e",
+  "reference_data_used_for_inference": false,
+  "device": "cpu",
+  "source_sha256": {
+    "src/animal_metrology/__init__.py": "6bd1a3a97f52e3bcb74d8960911ffa665634d69e79b0223ec99daf05fc9de517",
+    "src/animal_metrology/api.py": "3a57c71e620ed8c052258ec0c25e8a382c92b1cafab5d59966343a639dcb3567",
+    "src/animal_metrology/cli.py": "0f6eac998dce400cf4fc3362e97816571f67d111de0a2cf1e1ab3e0cd8e68435",
+    "src/animal_metrology/completion.py": "4f3221c3722e1e232934d95943d55dbaa05258e60ba8efb0a5af578cb8db17be",
+    "src/animal_metrology/evaluation.py": "59c3f3ac7c3bbb3e9b9c08dc4737800bff0e3d7c220886a027f6d8c1d4161c9d",
+    "src/animal_metrology/geometry.py": "36b54fab7e4d1f53bd1f0c95aa1adb684cd985594daec956ba31cab7a053bbc4",
+    "src/animal_metrology/grounding.py": "6eb85b2a58771baef1b7246e301f072746e140991f084b5ecce03b68ab16cfcb",
+    "src/animal_metrology/head_guidance.py": "35adaf81887881b33e944819b6d264597308d51c201e16edb05e6dcce07b26f5",
+    "src/animal_metrology/pipeline.py": "410d09bfa115a9be58da0dffc4edba9969bed98dc70f6de2d889aa1fd6641c29",
+    "src/animal_metrology/pose.py": "dcb14c3cabb5096acb45189394f258cff754b07c2df3bfa715c5c7a2d6f258dd",
+    "src/animal_metrology/pose_isolation.py": "6ecbaa273b196129823ea44723bca3cff3e2b56ed0849afd3891ae1c02d79007",
+    "src/animal_metrology/reference.py": "27b644bdc36c398665d7d65b9b2928c1dd0d80bd4a4601ae97287e015ce19840",
+    "src/animal_metrology/service.py": "92a356d0dadf98a8330b717ce724ede897c801e2aec4d93b8c493ae4edbcb2e5",
+    "scripts/experiments/compare_known_cases.py": "f33fab6cf1f4b97268e943d758c880e241c991121b7e675d421d1a2bbfc1a992"
+  },
+  "model_manifest_sha256": "04f17fac13639aa7e5bdbbd9e93821b49b526b3ebb8ca4af122d07d52a787450",
+  "model_files_sha256": {
+    "models/sam2.1_hiera_tiny.pt": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+    "models/rtmpose_ap10k/model.onnx": "1cfd1c86e0d9e5d5f95178bcd95ee9a4e8386a624cd3c57519f27ff58cac7f28",
+    "models/maskrcnn_resnet50_fpn_v2_coco.pth": "73cbd0190fcbe3ba339921fbce2c3a0b6bb9126c9a133c85e43a2a8e060a109e",
+    "models/sam2.1_hiera_large.pt": "2647878d5dfa5098f2f8649825738a9345572bae2d4350a2468587ece47dd318",
+    "models/grounding_dino_tiny/added_tokens.json": "909e96cb32d92ce728a01bc99850cbba26196d74115c17ebeb019275412588f2",
+    "models/grounding_dino_tiny/config.json": "eec82c5ab66e16df12a9a212e68ac011779927c2536cf9078658e35d85f0c67a",
+    "models/grounding_dino_tiny/model.safetensors": "1a2412ef99bd74bcd3c2a246fa1e48581f8889a1300c9051974741314fc042f3",
+    "models/grounding_dino_tiny/preprocessor_config.json": "8454179ba95e2ad22947835aad7b45862a601fc0055ab88bf1ee70892d3aea60",
+    "models/grounding_dino_tiny/special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+    "models/grounding_dino_tiny/tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "models/grounding_dino_tiny/tokenizer_config.json": "d40ab645b68211910b9170d22433d43186a6ec8ee6fd10ba170524b25bf4fb56",
+    "models/grounding_dino_tiny/vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+  },
+  "runtime": {
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "numpy": "2.5.4",
+    "Pillow": "12.3.0",
+    "onnxruntime": "1.32.0",
+    "sam-2": "1.0",
+    "transformers": "4.57.3"
+  }
+}

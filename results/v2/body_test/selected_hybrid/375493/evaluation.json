@@ -1,0 +1,98 @@
+{
+  "image_id": 375493,
+  "prediction_masks_sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+  "prediction_json_sha256": "156202f307ea22c4489a436763602357dcb377801a6e0ac01d19bce086c4a36e",
+  "inference_seconds": 0.586844999999812,
+  "metrics": {
+    "0.5": {
+      "matching_iou_threshold": 0.5,
+      "reference_count": 3,
+      "prediction_count": 0,
+      "true_positives": 0,
+      "false_positives": 0,
+      "misses": 3,
+      "precision": null,
+      "recall": 0.0,
+      "all_reference_iou_sum": 0.0,
+      "all_reference_dice_sum": 0.0,
+      "all_reference_mean_iou": 0.0,
+      "all_reference_mean_dice": 0.0,
+      "matching": {
+        "method": "maximum_total_iou_one_to_one",
+        "min_iou": 0.5,
+        "matches": [],
+        "unmatched_prediction_indices": [],
+        "unmatched_reference_indices": [
+          0,
+          1,
+          2
+        ]
+      },
+      "per_reference": [
+        {
+          "reference_annotation_id": 47199,
+          "prediction_id": null,
+          "iou": 0.0,
+          "dice": 0.0
+        },
+        {
+          "reference_annotation_id": 52168,
+          "prediction_id": null,
+          "iou": 0.0,
+          "dice": 0.0
+        },
+        {
+          "reference_annotation_id": 2066637,
+          "prediction_id": null,
+          "iou": 0.0,
+          "dice": 0.0
+        }
+      ]
+    },
+    "0.1": {
+      "matching_iou_threshold": 0.1,
+      "reference_count": 3,
+      "prediction_count": 0,
+      "true_positives": 0,
+      "false_positives": 0,
+      "misses": 3,
+      "precision": null,
+      "recall": 0.0,
+      "all_reference_iou_sum": 0.0,
+      "all_reference_dice_sum": 0.0,
+      "all_reference_mean_iou": 0.0,
+      "all_reference_mean_dice": 0.0,
+      "matching": {
+        "method": "maximum_total_iou_one_to_one",
+        "min_iou": 0.1,
+        "matches": [],
+        "unmatched_prediction_indices": [],
+        "unmatched_reference_indices": [
+          0,
+          1,
+          2
+        ]
+      },
+      "per_reference": [
+        {
+          "reference_annotation_id": 47199,
+          "prediction_id": null,
+          "iou": 0.0,
+          "dice": 0.0
+        },
+        {
+          "reference_annotation_id": 52168,
+          "prediction_id": null,
+          "iou": 0.0,
+          "dice": 0.0
+        },
+        {
+          "reference_annotation_id": 2066637,
+          "prediction_id": null,
+          "iou": 0.0,
+          "dice": 0.0
+        }
+      ]
+    }
+  }
+}

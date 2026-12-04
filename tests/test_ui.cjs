@@ -17,7 +17,8 @@ class Element {
     this.children = [];
     this.dataset = {};
     this.listeners = new Map();
-    this.classList = {add() {}, remove() {}};
+    const classes = new Set();
+    this.classList = {add(value) { classes.add(value); }, remove(value) { classes.delete(value); }, contains(value) { return classes.has(value); }};
     this._text = '';
   }
   set textContent(value) { this._text = String(value); this.children = []; }
@@ -28,7 +29,7 @@ class Element {
   async click() { await this.listeners.get('click')?.(); }
 }
 
-async function showResult(result) {
+async function showResult(result, sampleId = '555705') {
   const nodes = new Map([...html.matchAll(/id="([^"]+)"/g)].map(match => [match[1], new Element()]));
   const requests = [];
   const document = {
@@ -41,8 +42,11 @@ async function showResult(result) {
   const fetch = async url => {
     requests.push(url);
     if (url === '/health') return {ok: true, json: async () => ({status: 'ok'})};
-    if (url === '/api/samples') return {ok: true, json: async () => ({})};
-    assert.equal(url, '/api/analyze/sample/555705');
+    if (url === '/api/samples') return {ok: true, json: async () => ({samples: [
+      {id: '555705', label: 'COCO 555705 · 兩隻貓', description: '已知開發回歸圖 · 非盲測'},
+      {id: '333772', label: 'COCO 333772 · 兩隻貓', description: '已知開發回歸圖 · 非盲測'}
+    ]})};
+    assert.equal(url, '/api/analyze/sample/' + sampleId);
     return {
       ok: true,
       json: async () => ({
@@ -52,9 +56,13 @@ async function showResult(result) {
     };
   };
   vm.runInNewContext(source, {document, fetch, URL, FormData: class {}}, {filename: 'app.js'});
-  await nodes.get('sample-button').click();
+  // The sample buttons are populated by the authenticated API, not hardcoded HTML.
+  await new Promise(resolve => setImmediate(resolve));
+  const sampleButtons = nodes.get('sample-buttons').children;
+  assert.equal(sampleButtons.length, 2);
+  await sampleButtons.find(item => item.dataset.sampleId === sampleId).click();
   await nodes.get('analyze-button').click();
-  assert.ok(requests.includes('/api/analyze/sample/555705'));
+  assert.ok(requests.includes('/api/analyze/sample/' + sampleId));
   assert.equal(nodes.get('result-content').hidden, false);
   assert.equal(nodes.get('message').hidden, true);
   return nodes;
@@ -135,4 +143,23 @@ test('a contradictory complete flag does not claim complete requirements', async
   result.completion.requirements_met = false;
   const nodes = await showResult(result);
   assert.equal(nodes.get('result-badge').textContent, '完整性未判定');
+});
+
+test('the second known regression uses its own original image and analysis endpoint', async () => {
+  const nodes = await showResult(fixture('complete', [5, 7], 12), '333772');
+  assert.equal(nodes.get('input-preview').src, '/api/samples/333772/image');
+  assert.match(nodes.get('input-name').textContent, /333772.*已知開發回歸圖.*非盲測/);
+  const buttons = nodes.get('sample-buttons').children;
+  assert.equal(buttons[0].classList.contains('selected'), false);
+  assert.equal(buttons[1].classList.contains('selected'), true);
+});
+
+test('unresolved instance warnings remain visible even when three distances exist', async () => {
+  const result = fixture('partial', [5, 7], 12);
+  result.warnings = ['頭部候選未能對應有效的動物輪廓，不能判定完成。'];
+  const nodes = await showResult(result, '333772');
+  assert.equal(nodes.get('result-badge').textContent, '部分項目缺失');
+  assert.match(nodes.get('completion-detail').textContent, /頭部候選未解決/);
+  assert.match(nodes.get('warnings').textContent, /不能判定完成/);
+  assert.equal(nodes.get('measurement-rows').children.length, 3);
 });

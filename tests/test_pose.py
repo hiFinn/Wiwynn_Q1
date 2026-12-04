@@ -6,9 +6,11 @@ import numpy as np
 import pytest
 
 from animal_metrology.pose import (
+    AP10K_FLIP_INDICES,
     AP10K_KEYPOINT_NAMES,
     AnimalPosePredictor,
     decode_simcc,
+    flip_simcc_distributions,
     prepare_pose_input,
 )
 
@@ -165,6 +167,7 @@ class FixedPoseSession:
 
 def make_predictor(outputs):
     predictor = AnimalPosePredictor.__new__(AnimalPosePredictor)
+    predictor.flip_test = False
     predictor.session = FixedPoseSession(outputs)
     predictor.input_name = "input"
     predictor.input_size = (256, 256)
@@ -201,3 +204,104 @@ def test_prediction_outside_image_is_flagged_without_clipping_to_edge():
 def test_missing_checkpoint_fails_explicitly(tmp_path):
     with pytest.raises(FileNotFoundError, match="weights not found"):
         AnimalPosePredictor(tmp_path / "missing.onnx")
+
+
+def test_flip_vectors_restore_anatomical_sides_and_reverse_only_horizontal_bins():
+    x = np.arange(17 * 12, dtype=np.float32).reshape(1, 17, 12)
+    y = (np.arange(17 * 8, dtype=np.float32) + 1000).reshape(1, 17, 8)
+    x_before, y_before = x.copy(), y.copy()
+    restored_x, restored_y = flip_simcc_distributions(x, y)
+    assert AP10K_FLIP_INDICES[:5] == (1, 0, 2, 3, 4)
+    np.testing.assert_array_equal(restored_x[0, 0], x[0, 1, ::-1])
+    np.testing.assert_array_equal(restored_y[0, 0], y[0, 1])
+    np.testing.assert_array_equal(restored_x[0, 5], x[0, 8, ::-1])
+    np.testing.assert_array_equal(restored_y[0, 5], y[0, 8])
+    np.testing.assert_array_equal(restored_x[0, 2], x[0, 2, ::-1])
+    twice_x, twice_y = flip_simcc_distributions(restored_x, restored_y)
+    np.testing.assert_array_equal(twice_x, x)
+    np.testing.assert_array_equal(twice_y, y)
+    np.testing.assert_array_equal(x, x_before)
+    np.testing.assert_array_equal(y, y_before)
+    assert restored_x.flags.c_contiguous and restored_y.flags.c_contiguous
+
+
+class FlipPoseSession:
+    def __init__(self, outputs):
+        self.outputs = outputs
+        self.inputs = []
+
+    def run(self, names, inputs):
+        assert names == ["simcc_x", "simcc_y"]
+        self.inputs.append(inputs["input"].copy())
+        return self.outputs[len(self.inputs) - 1]
+
+    def get_providers(self):
+        return ["CPUExecutionProvider"]
+
+
+def test_flip_tta_fuses_distributions_before_decode_and_keeps_crop_geometry():
+    # Left eye: original favors x=40, restored flipped view favors x=160.
+    # The stronger combined peak remains x=160, not midpoint x=100.
+    original_x, original_y = response_peaks((128, 128))
+    original_x[0, 0] = 0
+    original_x[0, 0, 80] = 0.6
+    original_x[0, 0, 320] = 0.4
+    original_x[0, 1] = 0
+    original_x[0, 1, 400] = 0.9
+    original_y[0, 0] = 0
+    original_y[0, 0, 200] = 0.8
+    original_y[0, 1] = 0
+    original_y[0, 1, 300] = 0.8
+    restored_x, restored_y = original_x.copy(), original_y.copy()
+    restored_x[0, 0] = 0
+    restored_x[0, 0, 320] = 1.0
+    # Construct ONNX outputs for the mirrored image without calling the helper.
+    flip_x, flip_y = np.zeros_like(original_x), np.zeros_like(original_y)
+    for original_index, mirrored_index in enumerate(AP10K_FLIP_INDICES):
+        flip_x[0, mirrored_index] = restored_x[0, original_index, ::-1]
+        flip_y[0, mirrored_index] = restored_y[0, original_index]
+    session = FlipPoseSession([(original_x, original_y), (flip_x, flip_y)])
+    predictor = make_predictor((original_x, original_y))
+    predictor.session, predictor.flip_test = session, True
+    image = coordinate_image()
+    original_pixels = image.copy()
+    result = predictor.predict(image, (40, 40, 120, 120))
+    np.testing.assert_array_equal(session.inputs[1], session.inputs[0][..., ::-1])
+    np.testing.assert_array_equal(image, original_pixels)
+    # center=(80,80), scale=(100,100), x=160/256*100+30.
+    np.testing.assert_allclose(result["eyes"]["left"]["point"], (92.5, 69.0625))
+    np.testing.assert_allclose(result["eyes"]["right"]["point"], (108.125, 88.59375))
+    np.testing.assert_allclose(result["crop_center"], (80, 80))
+    np.testing.assert_allclose(result["crop_scale"], (100, 100))
+    assert result["flip_test"] is True
+
+
+def test_disabled_flip_runs_once_and_preserves_single_pass_prediction():
+    x, y = response_peaks((64, 128))
+    predictor = make_predictor((x, y))
+    session = FlipPoseSession([(x, y)])
+    predictor.session = session
+    image, bbox = coordinate_image(), (40, 40, 120, 120)
+    _, center, scale = prepare_pose_input(image, bbox, predictor.input_size)
+    expected_points, expected_scores = decode_simcc(x, y, center, scale, predictor.input_size)
+    result = predictor.predict(image, bbox)
+    assert len(session.inputs) == 1 and result["flip_test"] is False
+    np.testing.assert_array_equal(result["keypoints"], expected_points)
+    np.testing.assert_array_equal(result["scores"], expected_scores)
+
+
+@pytest.mark.parametrize("value", [0, 1, "false", None])
+def test_flip_option_requires_a_boolean_before_loading_checkpoint(tmp_path, value):
+    with pytest.raises(ValueError, match="flip_test"):
+        AnimalPosePredictor(tmp_path / "missing.onnx", flip_test=value)
+
+
+@pytest.mark.parametrize("failure", ["shape", "nonfinite"])
+def test_invalid_flipped_model_outputs_are_rejected(failure):
+    x, y = response_peaks((64, 128))
+    if failure == "shape":
+        x = x[:, :16]
+    else:
+        y[0, 0, 0] = np.nan
+    with pytest.raises(ValueError):
+        flip_simcc_distributions(x, y)

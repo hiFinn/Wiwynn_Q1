@@ -1,0 +1,38 @@
+{
+  "image_id": 551815,
+  "image_sha256": "f1fda041005eea061444485aeb8f0007bd286e8bd13f916157436caf8d6e6a6b",
+  "image_rgb_sha256": "5dada5aa0f5e56d5f3b9b8a7c1ffd9cf2172488d4cd8c6583355459b1ca2b8e1",
+  "image": {
+    "width": 640,
+    "height": 480
+  },
+  "inference_seconds": 2.3377685999994355,
+  "body_score_threshold": 0.65,
+  "body_mask_threshold": 0.5,
+  "predictions": [
+    {
+      "id": "animal_1",
+      "category": "cat",
+      "bbox_xyxy": [
+        55.63692855834961,
+        142.89585876464844,
+        640.0,
+        477.4205627441406
+      ],
+      "score": 0.9634881019592285,
+      "mask_key": "animal_1"
+    },
+    {
+      "id": "animal_2",
+      "category": "cat",
+      "bbox_xyxy": [
+        238.40037536621094,
+        124.7059097290039,
+        640.0,
+        369.9320983886719
+      ],
+      "score": 0.9906660914421082,
+      "mask_key": "animal_2"
+    }
+  ]
+}

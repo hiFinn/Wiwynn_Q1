@@ -4,33 +4,45 @@
 
 專案包含可執行程式、網頁操作介面、FastAPI、CLI、Docker 設定、模型下載與雜湊檢查、測試資料、實際結果及評估程式。[GitHub 儲存庫](https://github.com/hiFinn/Wiwynn_Q1) 為私人儲存庫，需取得存取授權。
 
-**目前結果：開發圖已自動完成兩隻貓、四眼與三項距離；保留測試圖有漏檢與右眼分割錯誤，未達同等效果。** 這是兩張圖片的可重現工程示範，不是已證明泛化能力的量測產品。
+**第二版正式 GPU 與 CPU 推論已在兩張已知案例各取得 2 隻貓、4 個眼部遮罩及 3 項距離。新增五張固定 body 測試仍漏掉 11 隻貓中的 4 隻，與普通 Mask R-CNN v2 相同；沒有證明新圖片上的全面改善。** 兩張原始圖片均為第二版已知開發／回歸案例；333772 不再是未使用的測試圖。遠端 CI 尚待完成。
 
-## 實際結果
+## 第二版驗證狀態
 
-| 圖片 | 配對動物／參考動物 | 可用眼部預測／參考眼睛 | 可用距離／預期距離 | 全參考眼部平均 IoU | 可用距離 MAE |
+| 驗證範圍 | 資料角色 | 第二版狀態 |
+|---|---|---|
+| COCO 555705、333772 | 已知開發／回歸；有動物與人工覆核眼部參考 | 正式 GPU 重跑均為 `complete`，各 2 隻／4 眼／3 距離 |
+| 新增 10 張 COCO 圖片 | body 開發比較；只有官方動物輪廓參考 | 第二版 TP 19／FP 1／漏檢 1；precision／recall 均 0.95 |
+| 另 5 張固定 COCO 圖片 | 凍結後 body 測試；沒有眼部參考 | TP 7／FP 0／漏檢 4；recall 7/11，只有 3/5 圖的全部 body 配對成功 |
+| 本機 CPU | 正式模型推論 | 兩圖均為 `complete`；4 threads 下約 15.96／22.51 秒，不含初始化 |
+| Docker／CI | 容器、API 與實際推論流程 | 新版遠端完整驗證待完成 |
+
+| 第二版已知案例 | 全參考 body IoU | 全參考 eye IoU | 距離 coverage | 距離 MAE | 最大距離誤差 |
 |---|---:|---:|---:|---:|---:|
-| 555705，開發／展示 | 2/2 | 4/4 | 3/3 | 0.7799 | 0.2626 px |
-| 333772，保留測試 | 1/2 | 2/4 | 1/3 | 0.1967 | 5.4808 px |
+| 555705 | 0.9188 | 0.7798 | 3/3 | 0.3185 px | 0.5784 px |
+| 333772 | 0.7457 | 0.7329 | 3/3 | 0.7139 px | 1.0929 px |
 
-眼部「可用」代表有輸出遮罩，不代表遮罩正確。保留圖的一個右眼 IoU 為 0，跨動物右眼距離無法取得；其單一可計算距離的相對誤差為 20.26%。誤差必須與 coverage 同時閱讀，不能只呈現開發圖的低誤差。[完整實測與失敗分析](docs/results.md)
+數值來自正式 `AnalysisService` 的原圖推論與保存遮罩重評。逐隻輪廓、逐筆距離、與第一版比較及驗證紀錄見 [第二版成果報告](docs/v2_results.md)。新增 15 張只有動物輪廓標註，不能用來宣稱眼部分割或眼距的獨立泛化能力。
 
-![開發圖自動分割與量測結果](results/development/555705/overlay.png)
+五張固定測試的全參考 body IoU 為 **0.535731**；375493 三隻貓全部漏檢，398810 漏一隻。[固定測試比較](results/v2/body_test/comparison.json) 的預先指定「不低於比較基準」關卡通過，是因兩方案指標完全相同，**不代表五張都成功，也不是第二版提升了這五張圖的表現**。
 
-開發圖的自動量測值：橘貓雙眼 **45.1474 px**、虎斑貓雙眼 **50.7830 px**、兩隻貓右眼間 **111.9680 px**。這些是眼部遮罩質心距離，不是瞳孔距離，也不是毫米或三維真實距離。
+![第二版 COCO 333772 已知回歸圖的自動分割與量測](results/v2/known_cases/333772/overlay.png)
+
+第一版漏檢、錯誤眼部遮罩、原始指標與疊圖完整保留於 [第一版歷史報告](docs/results.md) 及 `results/development/`、`results/held_out/`，不以新版成功值覆寫。兩版距離都定義為**原圖像素平面的眼部遮罩質心距離**，不是瞳孔距離、毫米或三維真實眼距。
 
 ## 模型與技術棧
 
 | 階段 | 技術 | 用途與選擇原因 |
 |---|---|---|
-| 動物輪廓 | Mask R-CNN ResNet50-FPN，COCO 預訓練 | 同時取得各貓實例的框、類別與像素遮罩 |
-| 眼部定位 | RTMPose-m / AP-10K，官方 ONNX | 自動取得具解剖左右語意的眼部關鍵點 |
+| 初始動物輪廓 | Mask R-CNN ResNet50-FPN v2，COCO 預訓練 | 產生貓實例框及像素遮罩；十張 body 開發圖的漏檢與多檢優於原版 |
+| 頭部定位與關聯 | Grounding DINO Tiny，固定提示 `cat head.` | 從圖片辨識頭部，經通用篩選後與動物遮罩關聯，識別一個輪廓內可能有多隻貓的情況 |
+| 重疊動物輪廓拆分 | SAM 2.1 Hiera Large，只在多頭群組需要時載入 | 以自己的頭部為正點、其他頭部為負點，自動拆分合併的實例；未能符合提示條件時保留失敗原因 |
+| 眼部定位 | RTMPose-m / AP-10K，官方 ONNX | 優先在自動關聯的頭部框中定位解剖左右眼，避免姿態模型將兩隻貓混為一個目標 |
 | 眼部分割 | SAM 2.1 Hiera Tiny | 由預測關鍵點自動產生局部點／框提示，再生成眼部遮罩 |
 | 量測與評估 | NumPy、Pillow、OpenCV | 原圖座標還原、遮罩質心、歐氏距離、IoU／Dice／誤差與 coverage |
 | 服務與介面 | FastAPI、Uvicorn、原生 HTML/CSS/JavaScript | 圖片上傳、Basic 登入、結果顯示與檔案下載 |
 | 執行與驗證 | Python 3.12、PyTorch 2.6.0、Torchvision 0.21.0、ONNX Runtime、pytest、Ruff、Docker Compose | 本機 CPU／CUDA 推論、可重現測試及 CPU 容器設定 |
 
-目前實作範圍固定為貓。所有直接依賴版本列於 [requirements.txt](requirements.txt)；官方權重來源、SHA256 與 SAM 2 原始碼 commit 列於 [configs/models.json](configs/models.json)。模型權重不放進 Git，透過下載腳本取得。
+目前實作範圍固定為貓，沒有新增模型訓練或使用圖片 ID 決定推論答案。所有直接依賴版本列於 [requirements.txt](requirements.txt)，Grounding DINO 所需 Transformers／Hugging Face Hub／Tokenizers／Safetensors 四項固定版本已納入正式環境。官方權重來源、SHA256、Grounding DINO 固定 revision 與 SAM 2 原始碼 commit 列於 [configs/models.json](configs/models.json)。權重不放進 Git。
 
 完整的模型理由、座標定義、評估公式、實體尺度條件與驗證流程見 [方法文件](docs/methodology.md)。
 
@@ -42,7 +54,7 @@
 
 ## 本地安裝
 
-建議使用 **Python 3.12** 與 Git。已提供兩張原始圖片及標註，不需下載完整 COCO。CPU 可以執行；有相容 NVIDIA GPU 時可改用 CUDA。以下指令皆在專案根目錄執行。
+建議使用 **Python 3.12** 與 Git。已提供兩張眼距案例及新增 15 張 body 驗證圖片，不需下載完整 COCO。CPU 與 NVIDIA CUDA 均已完成兩張已知圖推論，執行條件與耗時見成果報告。以下指令皆在專案根目錄執行。
 
 ```sh
 git clone https://github.com/hiFinn/Wiwynn_Q1.git
@@ -60,7 +72,7 @@ powershell -ExecutionPolicy Bypass -File scripts/start.ps1
 
 有相容 NVIDIA 驅動時，把 `-Device cpu` 改成 `-Device cuda124`。腳本將固定的 Python 3.12.13 安裝到專案 `.python/`，建立 `.venv/`、安裝套件與測試工具、驗證模型雜湊，並在缺少 `.env` 時從範本建立。它不修改系統 Python、登錄檔或既有 `.env`；若原虛擬環境依賴已消失的 Python，會先移至 `.cache/venv-backup-*` 再重建。上述執行原則只作用於當次 PowerShell 程序。
 
-2026-12-04 已用此方式修復本機環境，避免依賴桌面程式會隨更新變動的內附 Python。`.python/`、`.venv/`、快取與帳密均不納入 Git。啟動指令可加 `-Port 8766` 更換埠號。
+2026-12-04 已用此方式修復本機環境，避免依賴桌面程式會隨更新變動的內附 Python。`.python/`、`.venv/`、快取與帳密均不納入 Git。啟動指令可加 `-Port 8766` 更換埠號。升級第二版時需重新安裝 requirements 並執行模型下載步驟，不能只沿用第一版的三組權重。
 
 ### Windows PowerShell：手動安裝 CPU
 
@@ -114,11 +126,22 @@ python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://downl
 
 保留 `SAM2_BUILD_CUDA=0` 與後續的 `--no-build-isolation`。`.env` 的 `DEVICE=auto` 會使用可用裝置，也可設定 `cpu` 或 `cuda`；CLI 有相同的 `--device` 選項。[PyTorch 官方歷史版本安裝指令](https://pytorch.org/get-started/previous-versions/#v260)
 
+### 模型下載與磁碟空間
+
+`python scripts/download_models.py` 依 `configs/pipeline.json` 下載／驗證目前設定需要的權重；第二版完整流程需要 Mask R-CNN v2、RTMPose、SAM Tiny、Grounding DINO Tiny、SAM Large 五組。Grounding DINO 是八個檔案的模型資料夾，每個檔案均驗證 SHA256，使用固定 revision 的 safetensors。
+
+```sh
+python scripts/download_models.py
+python scripts/download_models.py --all
+```
+
+第一行只處理正式設定需要的模型；第二行額外下載模型清單中的歷史比較權重，重跑原版 detector 比較時才需要。五組正式權重共 12 個必要檔案，已量得 **1,984,703,807 bytes，約 1.985 GB／1.848 GiB**；Python 套件、Docker 映像與下載快取另占空間。本機 CPU 4 threads 的兩圖推論約 15.96／22.51 秒，不含服務初始化，首次執行另需載入模型；這不是所有硬體的效能保證。[完整資源與時間定義](docs/v2_results.md)
+
 ## 操作介面、API 與測試帳號
 
 啟動後開啟：
 
-- [操作介面](http://127.0.0.1:8765/)：上傳圖片或選擇 COCO 555705，檢視分割疊圖與距離表。
+- [操作介面](http://127.0.0.1:8765/)：上傳圖片，或選擇 COCO 555705／333772「已知開發回歸圖」，檢視分割疊圖與距離表。
 - [API 互動文件](http://127.0.0.1:8765/docs)／[OpenAPI JSON](http://127.0.0.1:8765/openapi.json)。
 - [API 使用文件](docs/api.md)：包含 PowerShell／POSIX curl、回應欄位、下載路由及錯誤碼。
 
@@ -135,7 +158,9 @@ Windows 上傳範例：
 curl.exe --user "demo:change-me-local" --form "file=@data/images/000000555705.jpg;type=image/jpeg" http://127.0.0.1:8765/api/analyze --output response.json
 ```
 
-新版 schema 1.1 只有偵測到至少兩隻動物、每隻雙眼距離有效，且至少一組跨動物右眼距離有效時才回傳 `status=complete`（量測項目齊全）。其他狀態為 `insufficient_animals`、`partial`、`unmeasurable` 或 `no_supported_animals`；`completion` 與 `warnings` 說明缺漏。這不代表模型一定正確，`accuracy_verified` 固定為 `false`。
+schema 1.1 只有偵測到至少兩隻動物、每隻雙眼距離有效、至少一組跨動物右眼距離有效，且沒有未解決的頭身關聯時才回傳 `status=complete`（量測項目齊全）。第二版新增可選的 `instance_guidance` 診斷；多頭輪廓無法拆分時停止該群組的眼部量測，未對應身體的頭部候選也會阻擋完成，即使另外兩隻動物已有三項距離。
+
+其他狀態為 `insufficient_animals`、`partial`、`unmeasurable` 或 `no_supported_animals`；`completion` 與 `warnings` 說明缺漏。`bbox` 仍為動物身體框，`head_bbox`／`pose_bbox` 另行保存。這不代表模型一定正確，`accuracy_verified` 固定為 `false`；沒有新診斷欄位的舊結果仍可讀取。
 
 服務內的 coverage 以**已偵測實例**為分母，無法自行證明沒有漏檢；評估報告另外使用**參考標註中的真實實例／眼睛／距離**為分母。原封存 schema 1.0 的 `status=ok` 沒有這個完整性判定，不應當作題目完成。
 
@@ -145,6 +170,7 @@ curl.exe --user "demo:change-me-local" --form "file=@data/images/000000555705.jp
 
 ```sh
 python -m animal_metrology.cli --image data/images/000000555705.jpg --output outputs/demo-run --device auto --config configs/pipeline.json
+python -m animal_metrology.cli --image data/images/000000333772.jpg --output outputs/second-known-case --device auto --config configs/pipeline.json
 ```
 
 也可使用安裝後的 `animal-metrology` 指令。每次執行會產生：
@@ -163,7 +189,21 @@ python -m animal_metrology.cli --image data/images/000000555705.jpg --output out
 
 評估程式只讀取已保存的預測與參考資料，不重新推論。先以動物遮罩 IoU 進行一對一配對，再按解剖左右比較眼睛。
 
-重新評估隨專案提供的開發結果：
+重新評估第二版保存的兩張已知案例，不載入模型、不重新推論：
+
+```sh
+python scripts/evaluate_v2.py --output outputs/v2-recheck.json
+```
+
+輸出檔案必須不存在，避免覆寫既有報告。此命令讀取 [第二版保存結果](results/v2/known_cases/)。若要自行重新推論兩圖並另存結果：
+
+```sh
+python scripts/experiments/compare_known_cases.py --config configs/pipeline.json --output outputs/v2-known-rerun --device cuda
+```
+
+沒有 CUDA 時改用 `--device cpu`。輸出資料夾必須是新目錄。該腳本先完成圖片推論並存檔，再讀取參考標註評估；這仍是已知案例重跑。
+
+重新評估第一版歷史開發結果：
 
 ```sh
 python scripts/evaluate.py --prediction-dir results/development/555705 --image-id 555705 --output outputs/evaluation-development.json
@@ -177,13 +217,13 @@ python scripts/evaluate.py --prediction-dir results/held_out/333772 --image-id 3
 
 兩條重評命令會自動使用 [原始程式快照](baselines/frozen_v1/README.md)，亦可明確指定 `--source-root baselines/frozen_v1`。快照保留原凍結來源及設定，評估另驗證原始預測、NPZ、資料 manifest 與標註雜湊；不需 Git 或網路，也不會因這次服務狀態修正而改寫歷史成績。
 
-若要檢查新版服務對保留圖的完成狀態，可執行：
+333772 僅在第一版原始實驗中具有保留測試角色；第二版已用它診斷及選擇方案，新輸出不能交給歷史重評流程冒充原凍結結果。CPU FP32 與 GPU BF16 等執行精度可能造成差異，不能要求每個浮點數完全一致。
+
+新增資料的固定選取、10 張開發／5 張 body 測試分工、候選凍結及接受條件見 [第二版驗證規劃](docs/v2_protocol.md)。驗證新增圖片的檔案、尺寸與 SHA256：
 
 ```sh
-python -m animal_metrology.cli --image data/images/000000333772.jpg --output outputs/known-failure-regression --device auto --config configs/pipeline.json
+python scripts/experiments/prepare_validation.py verify
 ```
-
-這是已知失敗回歸，不是新的盲測；新輸出不可交給歷史重評流程冒充原凍結結果。CPU FP32 與 GPU BF16 等執行精度可能造成細微差異，不能要求每個浮點數完全一致。保留圖表示本專案未用於調參，不保證上游預訓練模型從未看過該圖。任何後續模型改進需要新的開發資料與明確的測試規劃，不能根據這張保留圖反覆挑選設定，再把它當未使用的測試資料。
 
 質心、歐氏距離、IoU、Dice、MAE、RMSE、相對誤差與 coverage 的公式及驗證細節見 [方法文件](docs/methodology.md)。本專案報告個案指標，沒有計算完整 COCO AP。
 
@@ -208,14 +248,15 @@ docker compose down
 
 `.env` 的 `PORT` 控制 Compose 的主機連接埠；本機 Uvicorn 則須同步調整 `--port`。容器內仍使用 8000。預設容器為 CPU 版，沒有宣稱 CUDA 容器支援已驗證。
 
-**修復後 Docker 已在 GitHub Actions 的 Linux CPU 環境完成實際建置、非 root 啟動與端到端推論驗證。** 容器使用官方權重，對開發圖取得兩隻動物、四眼及三項距離，並通過新版 `complete` 與完整性欄位檢查；登入、JSON／CSV 一致性與疊圖尺寸亦通過。[本次 CI 驗證紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47288527080)。本機 Windows 沒有 Docker；遠端測試以 `docker run` 啟動，Compose 指令另外提供於上方。
+第二版 CI 已設定以 Linux CPU 建置映像、非 root 啟動，並依序推論兩張已知回歸圖；每張均檢查 2 隻貓、4 個眼部遮罩、3 項距離、原圖 RGB 雜湊與 JSON／CSV／疊圖下載。**新版遠端 CI 尚待執行，不能沿用第一版通過紀錄當作新版已驗證。** 第一版修復的 [歷史 CI](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47288527080) 僅代表當時版本。此 Windows 開發機沒有 Docker；CPU 容器驗證需以遠端執行紀錄為準。
 
 ## 資料、CSV 與授權來源
 
-- [測試資料 CSV 範例](data/test_cases.csv)：圖片 ID、split、路徑、預期動物／眼睛／距離數與參考標註。
-- [實際量測 CSV 範例](results/development/555705/measurements.csv)：開發圖的三項自動量測。
+- [測試資料 CSV 範例](data/test_cases.csv)：原始圖片 ID、第一版 split、路徑、預期動物／眼睛／距離數與參考標註；第二版兩張均為已知案例，沒有改寫歷史 split。
+- [555705 第二版量測 CSV](results/v2/known_cases/555705/measurements.csv)／[333772 第二版量測 CSV](results/v2/known_cases/333772/measurements.csv)：每張三項自動量測；[第一版 CSV](results/development/555705/measurements.csv) 另保留作歷史對照。
 - [資料清單](data/manifest.json)：原圖、尺寸、來源、授權、實例 ID、標註出處與 SHA256。
 - [官方動物輪廓](data/annotations/coco_instances.json)、[555705 眼部標註](data/annotations/eyes_555705_reviewed.json)、[333772 眼部標註](data/annotations/eyes_333772_reviewed.json)。
+- [新增 15 張 body 資料清單](data/validation_v2/manifest.json)／[固定選取規則](data/validation_v2/selection.json)：各圖來源、授權、尺寸、SHA256 與開發／測試角色。
 
 兩張圖均來自 COCO val2017，圖片 555705 的原始授權為 Attribution-ShareAlike，333772 為 Attribution；各自的來源 URL 與授權連結保留於資料清單。八個眼部參考多邊形中，一個由使用者描畫、七個由 AI 協助草擬，全部經使用者覆核。這些是人工覆核的 AI 輔助參考標註，不能宣稱為獨立專家精密真值。
 
@@ -230,22 +271,22 @@ python -m ruff check src tests scripts
 node --test tests/test_ui.cjs
 ```
 
-修復後本機驗證：**167 項 pytest 及 20 項子測試通過、7 項前端回歸通過**，Ruff 與依賴檢查通過。兩張圖片的 GPU 真實重跑分別回傳 `complete`、`insufficient_animals`；所有遮罩與原數值完全一致。[狀態修復回歸摘要](results/status_fix/regression_summary.json)。前端測試需安裝 Node.js；Python 服務本身不依賴 Node.js。
+第二版正式預設設定已啟用後，本機全套 **351 項 pytest 與 20 項子測試、9 項前端回歸通過**，Ruff 與依賴一致性檢查通過（61 個已安裝套件相容）。GPU／CPU 真實模型結果及固定 body 測試另列於 [第二版成果報告](docs/v2_results.md)；程式測試通過不等於新圖片沒有漏檢。前端測試需安裝 Node.js，Python 服務本身不依賴 Node.js。
 
-[GitHub Actions 設定](.github/workflows/ci.yml) 包含 CPU 測試、前端狀態回歸及 Docker 真實模型推論，使用開發圖 555705。[本次修復驗證紀錄](https://github.com/hiFinn/Wiwynn_Q1/actions/runs/47288527080) 的兩項工作均成功：167 項 Python 測試、20 項子測試、7 項前端回歸、Ruff、依賴檢查，以及 Docker 完整推論。驗證的程式版本為 [`f3122c7`](https://github.com/hiFinn/Wiwynn_Q1/commit/f3122c779bd156d4139c104d2ed1d7849c5fabbb)，後續提交只補充本段驗證文件。
-
-已另從 Git 封裝並解壓完整專案 ZIP，確認包含 90 個提交檔案、不含虛擬環境／權重／真實 `.env`；解壓後不靠 Git 或網路即可重新評估兩張已保存結果，數值與原報告一致。詳細環境、數值與驗證界線見 [成果報告](docs/results.md)。
+[GitHub Actions 設定](.github/workflows/ci.yml) 包含 CPU 單元／API 測試、前端狀態回歸及雙圖 Docker 真實推論。歷史環境修復結果保留於 [狀態修復摘要](results/status_fix/regression_summary.json) 與 [第一版成果報告](docs/results.md)，不代表第二版測試狀態。程式、文件及推論完成度也不等於已證明所有 COCO 圖片上的分割與量測準確度。
 
 ## 專案目錄
 
 ```text
-configs/                 模型清單、推論設定與保留測試凍結紀錄
+configs/                 模型清單、目前推論設定與歷史凍結紀錄
 baselines/frozen_v1/      原始凍結程式快照與歷史結果身分雜湊
-data/                    兩張 COCO 圖片、覆核標註、manifest 與 CSV
-docs/                    API、方法、成果與架構圖
+data/                    原始兩圖與覆核標註；新增15圖官方body參考、manifest與CSV
+docs/                    API、方法、第二版規劃／成果、第一版歷史報告及架構圖
 models/                  本機下載的權重，不納入 Git
-results/                 已保存的開發與保留測試推論／評估結果
-scripts/                 模型下載與離線評估
+results/v2/              第二版已知案例、body開發／固定測試、凍結與實驗摘要
+results/development/     第一版原始開發結果，保留不改寫
+results/held_out/        第一版原始保留結果，保留不改寫
+scripts/                 模型下載、離線評估及有界研究腳本
 src/animal_metrology/    推論、量測、評估、CLI、API 與網頁介面
 tests/                   單元、資料完整性、API 與輸出驗證
 ```

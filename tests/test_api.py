@@ -71,6 +71,7 @@ def settings(tmp_path):
     sample_dir = tmp_path / "samples"
     sample_dir.mkdir()
     Image.new("RGB", (12, 10), "gray").save(sample_dir / "000000555705.jpg")
+    Image.new("RGB", (14, 11), "white").save(sample_dir / "000000333772.jpg")
     return Settings(
         username=AUTH[0], password=AUTH[1], output_dir=tmp_path / "outputs", sample_dir=sample_dir
     )
@@ -145,12 +146,23 @@ def test_legacy_result_metadata_is_not_rewritten_by_api(settings):
         assert "completion" not in saved
 
 
-def test_only_development_sample_is_exposed(client):
-    assert [s["id"] for s in client.get("/api/samples", auth=AUTH).json()["samples"]] == ["555705"]
-    assert client.get("/api/samples/555705/image", auth=AUTH).status_code == 200
-    assert client.post("/api/analyze/sample/555705", auth=AUTH).status_code == 200
-    assert client.get("/api/samples/333772/image", auth=AUTH).status_code == 404
-    assert client.post("/api/analyze/sample/333772", auth=AUTH).status_code == 404
+def test_only_two_known_development_regressions_are_exposed(client):
+    samples = client.get("/api/samples", auth=AUTH).json()["samples"]
+    assert [sample["id"] for sample in samples] == ["555705", "333772"]
+    for sample, expected_size in zip(samples, [(12, 10), (14, 11)]):
+        assert sample["role"] == "known_development_regression"
+        assert "非盲測" in sample["description"]
+        response = client.get(sample["image_url"], auth=AUTH)
+        assert response.status_code == 200
+        with Image.open(io.BytesIO(response.content)) as image:
+            assert image.size == expected_size
+        result = client.post("/api/analyze/sample/" + sample["id"], auth=AUTH)
+        assert result.status_code == 200
+        assert result.json()["result"]["image"] == {
+            "width": expected_size[0], "height": expected_size[1],
+        }
+    assert client.get("/api/samples/123456/image", auth=AUTH).status_code == 404
+    assert client.post("/api/analyze/sample/123456", auth=AUTH).status_code == 404
 
 
 @pytest.mark.parametrize(
@@ -242,7 +254,8 @@ def test_busy_request_is_rejected_while_health_remains_responsive(settings):
 
 @pytest.mark.parametrize(
     "error,expected_status",
-    [(FileNotFoundError("private/path/model.pth"), 503), (RuntimeError("private detail"), 500)],
+    [(FileNotFoundError("private/path/model.pth"), 503),
+     (ImportError("private dependency"), 503), (RuntimeError("private detail"), 500)],
 )
 def test_inference_failure_releases_lock_and_hides_internal_paths(settings, error, expected_status):
     def failing_analyzer(*args):

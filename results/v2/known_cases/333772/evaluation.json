@@ -1,0 +1,233 @@
+{
+  "matching": {
+    "method": "maximum_total_iou_one_to_one",
+    "min_iou": 0.1,
+    "matches": [
+      {
+        "prediction_index": 0,
+        "reference_index": 0,
+        "iou": 0.6431496750941954
+      },
+      {
+        "prediction_index": 1,
+        "reference_index": 1,
+        "iou": 0.8482475764354959
+      }
+    ],
+    "unmatched_prediction_indices": [],
+    "unmatched_reference_indices": []
+  },
+  "body": {
+    "reference_count": 2,
+    "prediction_count": 2,
+    "matched_count": 2,
+    "false_positive_count": 0,
+    "missed_reference_count": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "mean_iou_matched": 0.7456986257648457,
+    "mean_dice_matched": 0.8503596584811695,
+    "mean_iou_all_references": 0.7456986257648457,
+    "mean_dice_all_references": 0.8503596584811695,
+    "unmatched_prediction_ids": [],
+    "per_instance": [
+      {
+        "reference_id": 273435,
+        "prediction_id": "animal_1",
+        "iou": 0.6431496750941954,
+        "dice": 0.7828254295304243,
+        "status": "matched"
+      },
+      {
+        "reference_id": 48212,
+        "prediction_id": "animal_2",
+        "iou": 0.8482475764354959,
+        "dice": 0.9178938874319145,
+        "status": "matched"
+      }
+    ]
+  },
+  "eyes": {
+    "total_reference_eye_slots": 4,
+    "expected_count": 4,
+    "available_count": 4,
+    "unavailable_count": 0,
+    "coverage": 1.0,
+    "prediction_eye_count_including_unmatched_animals": 4,
+    "mean_iou_available": 0.7328557652569224,
+    "mean_dice_available": 0.843675056676795,
+    "mean_iou_all_reference_eyes": 0.7328557652569224,
+    "mean_dice_all_reference_eyes": 0.843675056676795,
+    "mean_centroid_error_px": 0.6374472939146509,
+    "centroid_rmse_px": 0.746477203145785,
+    "max_centroid_error_px": 1.2046169873261436,
+    "per_eye": [
+      {
+        "reference_id": 273435,
+        "prediction_id": "animal_1",
+        "side": "left",
+        "reference_center_xy": [
+          182.24561403508773,
+          165.28070175438597
+        ],
+        "predicted_center_xy": [
+          182.15217391304347,
+          165.2173913043478
+        ],
+        "iou": 0.7166666666666667,
+        "dice": 0.8349514563106796,
+        "centroid_error_px": 0.11286837241530431,
+        "status": "ok",
+        "reason": null
+      },
+      {
+        "reference_id": 273435,
+        "prediction_id": "animal_1",
+        "side": "right",
+        "reference_center_xy": [
+          158.88524590163934,
+          169.14754098360655
+        ],
+        "predicted_center_xy": [
+          157.6829268292683,
+          169.0731707317073
+        ],
+        "iou": 0.6190476190476191,
+        "dice": 0.7647058823529411,
+        "centroid_error_px": 1.2046169873261436,
+        "status": "ok",
+        "reason": null
+      },
+      {
+        "reference_id": 48212,
+        "prediction_id": "animal_2",
+        "side": "left",
+        "reference_center_xy": [
+          228.7563025210084,
+          292.7226890756302
+        ],
+        "predicted_center_xy": [
+          229.41414141414143,
+          292.5959595959596
+        ],
+        "iou": 0.7868852459016393,
+        "dice": 0.8807339449541285,
+        "centroid_error_px": 0.6699346015366614,
+        "status": "ok",
+        "reason": null
+      },
+      {
+        "reference_id": 48212,
+        "prediction_id": "animal_2",
+        "side": "right",
+        "reference_center_xy": [
+          202.28333333333333,
+          298.3
+        ],
+        "predicted_center_xy": [
+          201.84126984126985,
+          297.95238095238096
+        ],
+        "iou": 0.8088235294117647,
+        "dice": 0.8943089430894309,
+        "centroid_error_px": 0.5623692143804946,
+        "status": "ok",
+        "reason": null
+      }
+    ]
+  },
+  "distances": {
+    "inter_eye": {
+      "total_case_count": 2,
+      "expected_count": 2,
+      "available_count": 2,
+      "unavailable_count": 0,
+      "coverage": 1.0,
+      "mae_px": 1.063580559474044,
+      "rmse_px": 1.0639854416642929,
+      "max_absolute_error_px": 1.092930407556107,
+      "mean_relative_error_percent": 4.219290850730788,
+      "relative_error_count": 2,
+      "zero_reference_distance_count": 0
+    },
+    "cross_animal_right_eye": {
+      "total_case_count": 1,
+      "expected_count": 1,
+      "available_count": 1,
+      "unavailable_count": 0,
+      "coverage": 1.0,
+      "mae_px": 0.014465395555077976,
+      "rmse_px": 0.014465395555077976,
+      "max_absolute_error_px": 0.014465395555077976,
+      "mean_relative_error_percent": 0.010616892962300799,
+      "relative_error_count": 1,
+      "zero_reference_distance_count": 0
+    },
+    "all": {
+      "total_case_count": 3,
+      "expected_count": 3,
+      "available_count": 3,
+      "unavailable_count": 0,
+      "coverage": 1.0,
+      "mae_px": 0.7138755048343887,
+      "rmse_px": 0.8687806182260447,
+      "max_absolute_error_px": 1.092930407556107,
+      "mean_relative_error_percent": 2.816399531474626,
+      "relative_error_count": 3,
+      "zero_reference_distance_count": 0
+    },
+    "per_measurement": [
+      {
+        "kind": "inter_eye",
+        "reference_animal_ids": [
+          273435
+        ],
+        "prediction_animal_ids": [
+          "animal_1"
+        ],
+        "reference_distance_px": 23.678244127360248,
+        "predicted_distance_px": 24.771174534916355,
+        "absolute_error_px": 1.092930407556107,
+        "relative_error_percent": 4.615757831017648,
+        "status": "ok"
+      },
+      {
+        "kind": "inter_eye",
+        "reference_animal_ids": [
+          48212
+        ],
+        "prediction_animal_ids": [
+          "animal_2"
+        ],
+        "reference_distance_px": 27.054103103941326,
+        "predicted_distance_px": 28.088333815333307,
+        "absolute_error_px": 1.0342307113919809,
+        "relative_error_percent": 3.8228238704439286,
+        "status": "ok"
+      },
+      {
+        "kind": "cross_animal_right_eye",
+        "reference_animal_ids": [
+          273435,
+          48212
+        ],
+        "prediction_animal_ids": [
+          "animal_1",
+          "animal_2"
+        ],
+        "reference_distance_px": 136.24885930792283,
+        "predicted_distance_px": 136.23439391236775,
+        "absolute_error_px": 0.014465395555077976,
+        "relative_error_percent": 0.010616892962300799,
+        "status": "ok"
+      }
+    ]
+  },
+  "metric_scope": "Per-image matched-instance metrics, not COCO AP. Errors are conditional on availability; always report coverage.",
+  "evaluation_metadata": {
+    "role": "known_development_regression_not_new_blind_test",
+    "new_blind_test": false,
+    "reference_data_used_for_inference": false,
+    "config_sha256": "d4fee63ac8bff5601a3e18008acbb894f0e5697a7426690eef4e7ef93e44a56e"
+  }
+}

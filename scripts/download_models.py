@@ -26,18 +26,66 @@ def verify(path: Path, item: dict) -> str:
     return digest
 
 
-def main() -> None:
+def file_records(item: dict) -> list[dict]:
+    """Expand a versioned multi-file model into individually verified files."""
+    if "files" not in item:
+        return [item]
+    records = []
+    base = Path(item["path"])
+    if base.is_absolute() or ".." in base.parts:
+        raise ValueError("Model directory must be relative and contained")
+    for part in item["files"]:
+        relative = Path(part["path"])
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError("Model member must be relative and contained")
+        records.append({**part, "name": item["name"] + "/" + part["path"],
+                        "path": str(base / relative)})
+    if not records:
+        raise ValueError("A multi-file model must declare its files")
+    return records
+
+
+def required_model_names(config: dict) -> set[str]:
+    """Select runtime weights without importing Torch or constructing models."""
+    body_names = {
+        "maskrcnn_resnet50_fpn": "maskrcnn_resnet50_fpn_coco",
+        "maskrcnn_resnet50_fpn_v2": "maskrcnn_resnet50_fpn_v2_coco",
+    }
+    body = config.get("body_model", "maskrcnn_resnet50_fpn")
+    if body not in body_names:
+        raise ValueError(f"Unsupported body model: {body}")
+    names = {body_names[body], "sam2.1_hiera_tiny", "rtmpose_m_ap10k"}
+    if config.get("head_guidance", False):
+        names.update({"grounding_dino_tiny", "sam2.1_hiera_large"})
+    return names
+
+
+def main(argv: list[str] | None = None) -> None:
+    manifest = json.loads((ROOT / "configs/models.json").read_text(encoding="utf-8"))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", type=Path, default=ROOT / "models")
-    parser.add_argument(
-        "--only", choices=["maskrcnn_resnet50_fpn_coco", "sam2.1_hiera_tiny", "rtmpose_m_ap10k"]
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--only",
+        choices=[item["name"] for item in manifest["models"]],
+        help="Download or verify only one named model.",
     )
-    args = parser.parse_args()
-    manifest = json.loads((ROOT / "configs/models.json").read_text(encoding="utf-8"))
+    group.add_argument("--all", action="store_true", help="Include historical comparison models.")
+    parser.add_argument("--config", type=Path, default=ROOT / "configs/pipeline.json",
+                        help="Default: download only models required by this runtime config.")
+    args = parser.parse_args(argv)
+    available = {item["name"] for item in manifest["models"]}
+    selected = available if args.all else ({args.only} if args.only else required_model_names(
+        json.loads(args.config.read_text(encoding="utf-8"))))
+    if selected - available:
+        parser.error(f"Required models missing from manifest: {sorted(selected - available)}")
     records = []
-    for item in manifest["models"]:
-        if args.only and item["name"] != args.only:
+    jobs = []
+    for model in manifest["models"]:
+        if model["name"] not in selected:
             continue
+        jobs.extend(file_records(model))
+    for item in jobs:
         target = args.model_dir / item["path"]
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.is_file():

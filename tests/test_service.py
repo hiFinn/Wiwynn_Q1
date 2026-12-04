@@ -254,3 +254,68 @@ def test_analyze_right_pair_without_any_inter_eye_distance_is_partial(tmp_path):
     assert result["completion"]["measurable_animals"] == 0
     assert result["completion"]["available_right_eye_pairs"] == 1
     assert result["completion"]["requirements_met"] is False
+
+
+@pytest.mark.parametrize("unresolved_key", ["unresolved_groups", "unmatched_heads"])
+def test_guidance_audit_blocks_complete_and_preserves_body_and_head_geometry(
+    tmp_path, unresolved_key,
+):
+    animals = animals_with_a_missing_left_eye()
+    animals[1]["eyes"]["left"] = dot(50, 20)
+    animals[1]["eye_details"]["left"].update(status="ok", reason=None)
+    animals[0].update(
+        head_bbox=[5.0, 10.0, 20.0, 30.0],
+        pose_bbox=[5.0, 10.0, 20.0, 30.0],
+        instance_guidance={"status": "resolved", "source_body_index": 0},
+    )
+    service = service_without_weights(animals)
+    service.pipeline.instance_guidance = {
+        "enabled": True, "status": "unresolved", "unresolved_groups": [],
+        "unmatched_heads": [], "head_candidates": [], "associations": [], "body_groups": [],
+    }
+    service.pipeline.instance_guidance[unresolved_key] = [{"reason": "synthetic-test-only"}]
+    result = service.analyze(Image.new("RGB", (100, 80)), tmp_path)
+    saved = json.loads((tmp_path / "result.json").read_text(encoding="utf-8"))
+    assert saved == result
+    assert result["status"] == "partial"
+    assert result["completion"]["requirements_met"] is False
+    assert result["completion"]["measurable_animals"] == 2
+    assert result["instance_guidance"] == service.pipeline.instance_guidance
+    assert result["animals"][0]["bbox"] == animals[0]["bbox"]
+    assert result["animals"][0]["head_bbox"] == animals[0]["head_bbox"]
+    assert result["animals"][0]["pose_bbox"] == animals[0]["pose_bbox"]
+    assert result["animals"][0]["instance_guidance"] == animals[0]["instance_guidance"]
+    service.pipeline.instance_guidance[unresolved_key].clear()
+    assert len(result["instance_guidance"][unresolved_key]) == 1
+
+
+def test_unresolved_body_keeps_mask_but_has_no_fabricated_eye_artifacts(tmp_path):
+    animals = animals_with_a_missing_left_eye()
+    animals[1]["eyes"]["left"] = dot(50, 20)
+    animals[1]["eye_details"]["left"].update(status="ok", reason=None)
+    unresolved = deepcopy(animals[0])
+    unresolved.update(id="animal_3", eyes={"left": None, "right": None})
+    unresolved["instance_guidance"] = {
+        "status": "unresolved", "reason": "multi_head_split_unresolved",
+    }
+    unresolved["pose"] = {"keypoints": [], "scores": [], "keypoint_names": [],
+                          "status": "unresolved", "reason": "multi_head_split_unresolved"}
+    for detail in unresolved["eye_details"].values():
+        detail.update(status="unmeasurable", reason="multi_head_split_unresolved")
+    service = service_without_weights([*animals, unresolved])
+    service.pipeline.instance_guidance = {
+        "enabled": True, "status": "unresolved", "unmatched_heads": [],
+        "unresolved_groups": [{"source_body_index": 2, "head_indices": [2, 3],
+                               "reason": "multi_head_split_unresolved"}],
+    }
+    result = service.analyze(Image.new("RGB", (100, 80)), tmp_path)
+    assert result["status"] == "partial"
+    assert result["completion"]["measurable_animals"] == 2
+    assert "unresolved_body_instances" in result["completion"]["missing_requirements"]
+    for side in ("left", "right"):
+        detail = result["animals"][2]["eyes"][side]
+        assert detail["mask_path"] is None and detail["centroid_px"] is None
+        assert detail["reason"] == "multi_head_split_unresolved"
+    with np.load(tmp_path / "masks.npz", allow_pickle=False) as masks:
+        assert "animal_3_body" in masks.files
+        assert "animal_3_left" not in masks.files and "animal_3_right" not in masks.files

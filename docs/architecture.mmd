@@ -8,16 +8,24 @@ flowchart TB
 
     subgraph inference["Image-only inference: no reference annotations"]
         direction LR
-        body["Mask R-CNN<br/>Animal instance masks + boxes"]
-        pose["RTMPose / AP10K<br/>Automatic anatomical eye keypoints"]
-        eyes["SAM 2.1<br/>Automatically generated prompts → eye masks"]
+        body["Mask R-CNN v2<br/>Animal instance masks + boxes"]
+        heads["Grounding DINO Tiny<br/>Fixed cat head. prompt → head boxes"]
+        associate["Associate heads to bodies<br/>0/1 head: preserve body<br/>Multiple heads: SAM 2.1 Large split"]
+        pose["RTMPose / AP10K<br/>Head-guided anatomical eye keypoints"]
+        eyes["SAM 2.1 Tiny<br/>Automatically generated prompts → eye masks"]
         measure["Mask centroid + Euclidean distance<br/>Original-image pixels"]
-        body --> pose --> eyes --> measure
+        body --> associate
+        heads --> associate
+        associate -->|Resolved instances| pose --> eyes --> measure
+        associate -->|Unresolved or unmatched heads| incomplete["Incomplete status + audit<br/>Never fabricate missing distances"]
     end
 
     service -->|Image pixels| body
+    service -->|Same image pixels| heads
     weights[("Local model weights<br/>Read-only during inference")]
     weights -.-> body
+    weights -.-> heads
+    weights -.-> associate
     weights -.-> pose
     weights -.-> eyes
     measure --> artifacts["Analysis artifacts<br/>overlay.png · result.json · measurements.csv · masks.npz"]
@@ -35,7 +43,7 @@ flowchart TB
     classDef reference fill:#fff6e5,stroke:#c6a55d,color:#61491a;
     classDef eval fill:#f0eef8,stroke:#a197bd,color:#483f64;
     class browser,api,cli,service app;
-    class body,pose,eyes,measure model;
+    class body,heads,associate,pose,eyes,measure,incomplete model;
     class weights,artifacts stored;
     class references reference;
     class evaluation eval;

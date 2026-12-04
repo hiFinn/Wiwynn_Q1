@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="870" viewBox="0 0 1200 870" role="img" aria-labelledby="architecture-title architecture-desc">
   <title id="architecture-title">Animal eye metrology system architecture</title>
-  <desc id="architecture-desc">Browser uploads pass through authenticated FastAPI with a single inference lock. CLI calls the same AnalysisService directly. Image-only inference uses Mask R-CNN, RTMPose AP10K, SAM 2.1, and mask centroid distances. Read-only local model weights feed the models. PNG, JSON, CSV, and NPZ artifacts are produced. Human-reviewed reference annotations connect only to evaluation, where they are compared with predicted masks and results. References do not enter inference or its automatic prompts.</desc>
+  <desc id="architecture-desc">Browser uploads pass through authenticated FastAPI with a single inference lock. CLI calls the same AnalysisService directly. Image-only inference combines Mask R-CNN v2 bodies and Grounding DINO heads, splitting merged bodies with SAM 2.1 Large when needed. RTMPose AP10K provides anatomical eye prompts to SAM 2.1 Tiny. Mask centroid distances use original pixels. Unresolved instances prevent completion. Human-reviewed reference annotations connect only to evaluation and never enter inference.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#277a63"/></marker>
     <marker id="weight-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#879a94"/></marker>
@@ -52,7 +52,7 @@
 
   <rect class="data" x="864" y="124" width="284" height="98" rx="10"/>
   <text x="1006" y="153" class="node-title">Local model weights</text>
-  <text x="1006" y="179" class="detail">Mask R-CNN · RTMPose · SAM 2.1</text>
+  <text x="1006" y="179" class="detail">Official weights · verified SHA256</text>
   <text x="1006" y="201" class="detail">Read-only during inference</text>
 
   <!-- Pixel input and model weights are distinct from validation references. -->
@@ -65,17 +65,17 @@
   <text x="48" y="340" class="section">IMAGE-ONLY INFERENCE</text>
 
   <rect class="model" x="48" y="386" width="245" height="110" rx="11"/>
-  <text x="170.5" y="418" class="node-title">Mask R-CNN</text>
-  <text x="170.5" y="446" class="detail">Animal instance masks</text>
-  <text x="170.5" y="467" class="detail">and bounding boxes</text>
+  <text x="170.5" y="418" class="node-title">Body + head guidance</text>
+  <text x="170.5" y="446" class="detail">Mask R-CNN v2 · Grounding DINO</text>
+  <text x="170.5" y="467" class="detail">SAM 2.1 Large for merged bodies</text>
 
   <rect class="model" x="334" y="386" width="245" height="110" rx="11"/>
   <text x="456.5" y="418" class="node-title">RTMPose / AP10K</text>
-  <text x="456.5" y="446" class="detail">Automatic eye keypoints</text>
+  <text x="456.5" y="446" class="detail">Head-guided eye keypoints</text>
   <text x="456.5" y="467" class="detail">Anatomical left / right</text>
 
   <rect class="model" x="620" y="386" width="245" height="110" rx="11"/>
-  <text x="742.5" y="418" class="node-title">SAM 2.1</text>
+  <text x="742.5" y="418" class="node-title">SAM 2.1 Tiny</text>
   <text x="742.5" y="446" class="detail">Automatically generated prompts</text>
   <text x="742.5" y="467" class="detail">Eye segmentation masks</text>
 
@@ -92,7 +92,7 @@
   <text x="884" y="555" class="node-title">Analysis artifacts</text>
   <text x="884" y="579" class="detail">overlay.png · result.json · measurements.csv · masks.npz</text>
   <path class="flow" d="M1027 496 V530"/>
-  <text x="48" y="554" class="small">Eye prompts come from predicted keypoints.</text>
+  <text x="48" y="554" class="small">Unresolved instances block completion; audit is saved.</text>
   <text x="48" y="575" class="small">No reference masks, polygons, or coordinates enter inference.</text>
 
   <!-- Only evaluation receives the human-reviewed references. -->

@@ -1,0 +1,185 @@
+{
+  "protocol": {
+    "created_at_utc": "2026-12-04T07:50:16.543748+00:00",
+    "prompts": [
+      "cat head.",
+      "cat face."
+    ],
+    "baseline_prompt": "a cat.",
+    "baseline_results": "outputs/grounding_dino_probe",
+    "threshold": 0.25,
+    "text_threshold": 0.25,
+    "image_ids": [
+      555705,
+      333772
+    ],
+    "reference_assisted": false,
+    "reference_driven_box_selection": false,
+    "new_blind_test": false,
+    "head_boxes_are_not_body_masks": true,
+    "script_sha256": "b8ec1d1ca1b1a8e3868aeaf82dad5284053fbd7b3e74f69479b906534183801f",
+    "detector_script_sha256": "ea8343d3f427ef3c4774c5eb481d234bf8948832b6e1adf4f77f7d35f8762760"
+  },
+  "results": [
+    {
+      "image_id": 555705,
+      "prompt": "cat head.",
+      "count": 4,
+      "detections": [
+        {
+          "category": "cat",
+          "bbox": [
+            3.4758567810058594,
+            52.12076187133789,
+            330.4740905761719,
+            303.0704345703125
+          ],
+          "score": 0.5167899131774902,
+          "text_label": "cat head"
+        },
+        {
+          "category": "cat",
+          "bbox": [
+            317.0531921386719,
+            19.903202056884766,
+            451.9064025878906,
+            176.81729125976562
+          ],
+          "score": 0.3572600185871124,
+          "text_label": "cat head"
+        },
+        {
+          "category": "cat",
+          "bbox": [
+            185.98878479003906,
+            53.15559005737305,
+            329.05914306640625,
+            201.07325744628906
+          ],
+          "score": 0.34623271226882935,
+          "text_label": "cat head"
+        },
+        {
+          "category": "cat",
+          "bbox": [
+            316.1158447265625,
+            19.12046241760254,
+            638.266845703125,
+            311.6430969238281
+          ],
+          "score": 0.28185683488845825,
+          "text_label": "cat"
+        }
+      ]
+    },
+    {
+      "image_id": 555705,
+      "prompt": "cat face.",
+      "count": 4,
+      "detections": [
+        {
+          "category": "cat",
+          "bbox": [
+            3.2598304748535156,
+            52.46589279174805,
+            329.45465087890625,
+            302.8241271972656
+          ],
+          "score": 0.6014485955238342,
+          "text_label": "cat face"
+        },
+        {
+          "category": "cat",
+          "bbox": [
+            316.4779357910156,
+            19.557764053344727,
+            638.445556640625,
+            311.55548095703125
+          ],
+          "score": 0.3303306996822357,
+          "text_label": "cat face"
+        },
+        {
+          "category": "cat",
+          "bbox": [
+            211.51409912109375,
+            101.51422119140625,
+            315.83282470703125,
+            199.3783721923828
+          ],
+          "score": 0.2833089530467987,
+          "text_label": "face"
+        },
+        {
+          "category": "cat",
+          "bbox": [
+            325.60107421875,
+            72.39192962646484,
+            433.5690612792969,
+            176.08949279785156
+          ],
+          "score": 0.26481330394744873,
+          "text_label": "face"
+        }
+      ]
+    },
+    {
+      "image_id": 333772,
+      "prompt": "cat head.",
+      "count": 3,
+      "detections": [
+        {
+          "category": "cat",
+          "bbox": [
+            66.31635284423828,
+            123.80367279052734,
+            450.2972412109375,
+            350.8313293457031
+          ],
+          "score": 0.6605228781700134,
+          "text_label": "cat head"
+        },
+        {
+          "category": "cat",
+          "bbox": [
+            129.4859619140625,
+            124.11064910888672,
+            208.052490234375,
+            193.50405883789062
+          ],
+          "score": 0.3183692693710327,
+          "text_label": "head"
+        },
+        {
+          "category": "cat",
+          "bbox": [
+            171.1162567138672,
+            237.66253662109375,
+            261.7698059082031,
+            331.20916748046875
+          ],
+          "score": 0.2575587034225464,
+          "text_label": "head"
+        }
+      ]
+    },
+    {
+      "image_id": 333772,
+      "prompt": "cat face.",
+      "count": 1,
+      "detections": [
+        {
+          "category": "cat",
+          "bbox": [
+            66.53599548339844,
+            124.26697540283203,
+            449.9187927246094,
+            350.8756408691406
+          ],
+          "score": 0.7387623190879822,
+          "text_label": "cat face"
+        }
+      ]
+    }
+  ]
+}

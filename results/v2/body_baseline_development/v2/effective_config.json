@@ -1,0 +1,15 @@
+{
+  "body_score_threshold": 0.65,
+  "body_mask_threshold": 0.5,
+  "pose_score_threshold": 0.2,
+  "sam_mask_threshold": 0.0,
+  "max_animals": 20,
+  "eye_crop_radius_in_eye_distances": 0.65,
+  "eye_box_half_width_in_eye_distances": 0.23,
+  "eye_box_half_height_in_eye_distances": 0.2,
+  "minimum_eye_distance_px": 6.0,
+  "minimum_eye_area_px": 3,
+  "maximum_eye_area_fraction": 0.5,
+  "minimum_sam_predicted_iou": 0.25,
+  "body_model": "maskrcnn_resnet50_fpn_v2"
+}

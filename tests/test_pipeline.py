@@ -197,3 +197,53 @@ def test_an_empty_segmentation_on_one_side_is_preserved_as_missing():
     animal = pipeline.predict(np.zeros((50, 80, 3), np.uint8))[0]
     assert animal["eyes"]["left"] is None
     np.testing.assert_array_equal(animal["eyes"]["right"], right)
+
+
+@pytest.mark.parametrize("background", [None, "original", "black", "mean"])
+def test_instance_isolation_changes_only_pose_input_not_eye_segmentation(background):
+    image = np.full((50, 80, 3), (30, 70, 110), np.uint8)
+    body = np.zeros(image.shape[:2], bool)
+    body[10:35, 10:50] = True
+    original_image, original_mask = image.copy(), body.copy()
+    seen_pose = []
+
+    class RecordingPose(FixedPose):
+        def predict(self, pose_rgb, bbox):
+            seen_pose.append(pose_rgb)
+            return super().predict(pose_rgb, bbox)
+
+    pipeline = pipeline_without_weights()
+    pipeline.pose = RecordingPose()
+    if background is not None:
+        pipeline.config["pose_background"] = background
+    pipeline.config["pose_mask_dilation_radius"] = 0
+    pipeline.detect = lambda rgb: [{
+        "id": "animal_1", "category": "cat", "score": 0.9,
+        "bbox": [10.0, 10.0, 50.0, 35.0], "mask": body,
+    }]
+    seen_eyes = []
+
+    def segment(eye_rgb, point, separation):
+        seen_eyes.append(eye_rgb)
+        mask = np.zeros(image.shape[:2], bool)
+        x, y = map(int, point)
+        mask[y - 1:y + 2, x - 1:x + 2] = True
+        return mask, {"status": "ok", "reason": None}
+
+    pipeline._eye_mask = segment
+    animal = pipeline.predict(image)[0]
+    assert len(seen_pose) == 1 and len(seen_eyes) == 2
+    assert all(rgb is image for rgb in seen_eyes)
+    np.testing.assert_array_equal(seen_pose[0][body], image[body])
+    if background in (None, "original"):
+        assert seen_pose[0] is image
+    else:
+        fill = (0, 0, 0) if background == "black" else (124, 116, 104)
+        np.testing.assert_array_equal(
+            seen_pose[0][~body], np.broadcast_to(fill, seen_pose[0][~body].shape)
+        )
+        assert not np.shares_memory(seen_pose[0], image)
+    np.testing.assert_array_equal(image, original_image)
+    np.testing.assert_array_equal(body, original_mask)
+    assert mask_centroid(animal["eyes"]["left"]) == (20.0, 20.0)
+    assert mask_centroid(animal["eyes"]["right"]) == (40.0, 20.0)

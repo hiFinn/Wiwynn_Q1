@@ -37,6 +37,8 @@ AP10K_KEYPOINT_NAMES = (
     "right_knee",
     "right_back_paw",
 )
+# AP-10K anatomical swap pairs; nose, neck and tail root stay in place.
+AP10K_FLIP_INDICES = (1, 0, 2, 3, 4, 8, 9, 10, 5, 6, 7, 14, 15, 16, 11, 12, 13)
 RTMPOSE_AP10K_URL = (
     "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/"
     "rtmpose-m_simcc-ap10k_pt-aic-coco_210e-256x256-7a041aa1_20230206.zip"
@@ -164,6 +166,31 @@ def decode_simcc(
     return keypoints, scores
 
 
+def flip_simcc_distributions(
+    simcc_x: np.ndarray, simcc_y: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Restore a flipped AP-10K forward pass before averaging distributions.
+
+    Match MMPose's ``flip_vectors``: exchange anatomical left/right channels,
+    reverse only x bins, and leave y bins in their existing spatial order.
+    There is no heatmap-style one-bin shift and no coordinate averaging.
+    https://github.com/open-mmlab/mmpose/blob/main/mmpose/models/utils/tta.py
+    """
+    x, y = np.asarray(simcc_x, np.float32), np.asarray(simcc_y, np.float32)
+    if (
+        x.ndim != 3 or y.ndim != 3
+        or x.shape[:2] != (1, 17) or y.shape[:2] != (1, 17)
+        or not x.shape[2] or not y.shape[2]
+    ):
+        raise ValueError("Flip TTA requires one batch of 17 AP-10K x/y SimCC distributions")
+    if not np.isfinite(x).all() or not np.isfinite(y).all():
+        raise ValueError("Pose model returned non-finite flipped SimCC responses")
+    return (
+        np.ascontiguousarray(x[:, AP10K_FLIP_INDICES, ::-1]),
+        np.ascontiguousarray(y[:, AP10K_FLIP_INDICES, :]),
+    )
+
+
 class AnimalPosePredictor:
     """Predict anatomically labeled animal eyes from an automatic animal box.
 
@@ -171,7 +198,12 @@ class AnimalPosePredictor:
     model semantics, not a rule sorting points by screen x coordinate.
     """
 
-    def __init__(self, model_path: str | Path, device: str = "cpu") -> None:
+    def __init__(
+        self, model_path: str | Path, device: str = "cpu", *, flip_test: bool = False
+    ) -> None:
+        if not isinstance(flip_test, bool):
+            raise ValueError("flip_test must be a boolean")
+        self.flip_test = flip_test
         path = Path(model_path)
         if path.is_dir():
             path = path / "model.onnx"
@@ -203,6 +235,17 @@ class AnimalPosePredictor:
     def predict(self, image_rgb: np.ndarray, bbox_xyxy: Sequence[float]) -> dict[str, Any]:
         tensor, center, scale = prepare_pose_input(image_rgb, bbox_xyxy, self.input_size)
         x, y = self.session.run(["simcc_x", "simcc_y"], {self.input_name: tensor})
+        if self.flip_test:
+            flipped_tensor = np.ascontiguousarray(tensor[..., ::-1])
+            x_flip, y_flip = self.session.run(
+                ["simcc_x", "simcc_y"], {self.input_name: flipped_tensor}
+            )
+            x_flip, y_flip = flip_simcc_distributions(x_flip, y_flip)
+            if np.shape(x) != x_flip.shape or np.shape(y) != y_flip.shape:
+                raise ValueError("Original and flipped SimCC shapes must agree")
+            # RTMCCHead averages raw responses before its standard decoder.
+            x = (np.asarray(x, np.float32) + x_flip) * np.float32(0.5)
+            y = (np.asarray(y, np.float32) + y_flip) * np.float32(0.5)
         keypoints, scores = decode_simcc(x, y, center, scale, self.input_size)
         height, width = image_rgb.shape[:2]
         eyes = {}
@@ -224,4 +267,5 @@ class AnimalPosePredictor:
             "crop_center": center,
             "crop_scale": scale,
             "provider": self.session.get_providers()[0],
+            "flip_test": self.flip_test,
         }

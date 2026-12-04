@@ -1,0 +1,38 @@
+{
+  "image_id": 375493,
+  "image_rgb_sha256": "4532aae9722d919e0169a54d25a787b470248c66345c2a404b962570bc790269",
+  "image_sha256": "00d649a45082e0a1fada27c1c603f0ca4a70a63f34c5f1bc349ef9777bff6a70",
+  "image": {
+    "width": 640,
+    "height": 480
+  },
+  "inference_seconds": 0.1719569999995656,
+  "model_info": {
+    "body": "Torchvision Mask R-CNN ResNet50-FPN V2 / COCO_V1",
+    "body_model": "maskrcnn_resnet50_fpn_v2",
+    "body_weights_file": "maskrcnn_resnet50_fpn_v2_coco.pth",
+    "pose": "RTMPose-m AP-10K / official ONNX, 256x256",
+    "pose_background": "original",
+    "pose_mask_dilation_radius": 5,
+    "pose_flip_test": false,
+    "eyes": "SAM 2.1 Hiera Tiny / automatically generated point+box prompts",
+    "device": "cuda",
+    "supported_species": [
+      "cat"
+    ],
+    "inference_inputs": "image pixels only; no reference labels or manual clicks",
+    "anatomical_sides": "AP-10K model keypoints: index 0=left, index 1=right",
+    "head_guidance": false
+  },
+  "instance_guidance": {
+    "enabled": false,
+    "status": "disabled",
+    "unresolved_groups": [],
+    "unmatched_heads": [],
+    "head_candidates": [],
+    "heads": [],
+    "associations": {},
+    "body_groups": []
+  },
+  "predictions": []
+}

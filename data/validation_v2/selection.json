@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "selection_date": "2026-12-04",
+  "selection_rule": "Census of COCO val2017 images with at least two non-crowd cat instances; no image-quality, eye-visibility, size, pose, or model-result filtering.",
+  "random_seed": null,
+  "ordering": "ascending COCO image ID; census, not random sampling",
+  "source": {
+    "archive_url": "https://s3.amazonaws.com/images.cocodataset.org/annotations/annotations_trainval2017.zip",
+    "archive_member": "annotations/instances_val2017.json",
+    "full_annotations_sha256": "e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f",
+    "full_annotations_crc32": "2e9b8b45",
+    "full_image_count": 5000,
+    "full_annotation_count": 36781
+  },
+  "body_annotations_file": "coco_instances.json",
+  "body_annotations_sha256": "998ece2fec822573782175ffcee78d3f05a44a179628f1fc0f844219c039072f",
+  "eligible_image_ids": [
+    39769,
+    49810,
+    63552,
+    77396,
+    117374,
+    187236,
+    333772,
+    375493,
+    398810,
+    402473,
+    409867,
+    411665,
+    413395,
+    478393,
+    551815,
+    555705,
+    570664
+  ],
+  "development_image_ids": [
+    39769,
+    49810,
+    63552,
+    77396,
+    187236,
+    402473,
+    411665,
+    413395,
+    551815,
+    570664
+  ],
+  "fixed_body_test_image_ids": [
+    117374,
+    375493,
+    398810,
+    409867,
+    478393
+  ],
+  "existing_regression_image_ids": [
+    333772,
+    555705
+  ],
+  "split_basis": "Ten additional multi-cat images already cached during original annotation preparation are development data. Five images without a local cached image at selection time form the fixed body-only test set. The two original images are known v2 regression cases.",
+  "test_gate": "Freeze candidate code, weights, parameters and acceptance rules before any model inference on the five body-test images. Do not change this list after seeing results.",
+  "eye_labels_available": false,
+  "scope": "Official COCO body instance masks only. No independent eye segmentation, laterality, or eye-distance accuracy claim is possible for these 15 images.",
+  "exposure_limitations": "Prior visual exposure of cached development images is possible. No complete audit of upstream model pretraining exposure is available. A project-held-out body test is not a guarantee of upstream training independence or population representativeness.",
+  "historical_baseline": "Original data/manifest.json, reviewed eyes, results and configs/frozen_pipeline.json remain unchanged."
+}

@@ -29,9 +29,9 @@ Windows 可將 `python` 改為 `.\.venv\Scripts\python.exe`。服務使用一個
 |---|---|---|
 | `GET /health` | 檢查 HTTP 服務與推論忙碌狀態；不載入模型 | `200` JSON |
 | `GET /api/samples` | 取得固定開發範例及上傳限制 | `200` JSON |
-| `GET /api/samples/555705/image` | 取得開發範例原圖 | `200` JPEG |
+| `GET /api/samples/{sample_id}/image` | 取得已知回歸範例原圖 | `200` JPEG |
 | `POST /api/analyze` | 使用 multipart 欄位 `file` 上傳圖片並分析 | `200` 結果包絡 |
-| `POST /api/analyze/sample/555705` | 分析固定開發範例，不需要 request body | `200` 結果包絡 |
+| `POST /api/analyze/sample/{sample_id}` | 分析固定回歸範例，不需要 request body | `200` 結果包絡 |
 | `GET /api/results/{job_id}` | 取得該次完整分析結果 | `200` JSON |
 | `GET /api/results/{job_id}/result.json` | 下載完整結果檔 | `200` JSON 附件 |
 | `GET /api/results/{job_id}/overlay.png` | 取得輪廓、眼部遮罩與量測線疊圖 | `200` PNG |
@@ -39,7 +39,7 @@ Windows 可將 `python` 改為 `.\.venv\Scripts\python.exe`。服務使用一個
 
 `job_id` 是伺服器產生的 UUID。結果儲存在 `OUTPUT_DIR/api_jobs/{job_id}/`，沒有接受使用者指定路徑的參數。持久化此輸出目錄後，重新啟動服務仍可用原本的 UUID 下載結果。預設 Compose 使用 named volume 保存輸出。
 
-範例白名單只包含開發圖 `555705`。保留測試圖 `333772` 不提供為互動式調參範例。
+第二版範例白名單包含 `555705` 與 `333772`，兩者皆標示 `known_development_regression`。333772 曾是第一版的保留測試，但第二版已用它診斷、改進，因此現在可作互動回歸示範，不能再稱新的盲測。新增五張 body 測試圖不在範例白名單。
 
 ## Windows PowerShell 範例
 
@@ -182,7 +182,9 @@ HTTP `200` 只表示請求已處理並產生結果；請用 `result.status` 與 
 | `scope` | 固定為 `detected_instances_only` |
 | `accuracy_verified` | 固定為 `false`；推論服務未使用參考標註驗證準確度 |
 
-`missing_requirements` 依固定順序列出：`insufficient_animals`（少於 2 隻）、`missing_inter_eye_measurements`（任一已偵測動物缺少有效雙眼距離）、`no_valid_right_eye_pair`（沒有有效跨動物右眼距離）。
+`missing_requirements` 依固定順序列出：`insufficient_animals`（少於 2 隻）、`missing_inter_eye_measurements`（任一已偵測動物缺少有效雙眼距離）、`no_valid_right_eye_pair`（沒有有效跨動物右眼距離）、`unresolved_body_instances`（多頭身體拆分未解決）、`unmatched_head_candidates`（頭部候選未對應身體）。後兩項只在頭部引導發現未解決候選時出現；即使已輸出的其他動物距離齊全，也會阻擋 `complete`。
+
+第二版維持 additive schema `1.1`，新增 `instance_guidance` 診斷欄位，包含原始頭部候選、篩選理由、頭身關聯、拆分提示、`unresolved_groups` 與 `unmatched_heads`。每個動物可另有 `head_bbox`、`pose_bbox` 及自己的 `instance_guidance`；既有 `bbox` 始終表示身體框。`pose.input_bbox_xyxy`／`input_bbox_source` 記錄真正姿態輸入。舊結果沒有這些欄位時仍可讀取。
 
 **`complete` 代表量測項目齊全，不能解讀為分割正確或量測準確。** 完成判定及服務 coverage 只涵蓋已偵測實例，無法知道仍有多少動物被漏檢。對照人工覆核參考資料的準確度、漏檢與絕對 coverage，需另外執行離線評估。
 

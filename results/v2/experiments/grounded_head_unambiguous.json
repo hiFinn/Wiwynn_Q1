@@ -1,0 +1,136 @@
+{
+  "protocol": {
+    "created_at_utc": "2026-12-04T07:57:14.543319+00:00",
+    "image_ids": [
+      555705,
+      333772
+    ],
+    "body_prompt": "cat head.",
+    "threshold": 0.25,
+    "text_threshold": 0.25,
+    "outer_suppression": {
+      "minimum_small_coverage": 0.9,
+      "minimum_area_ratio": 1.8
+    },
+    "nms_iou": 0.5,
+    "body_sam": "positive head center, other head centers negative, smallest containing outer box, maximum SAM score",
+    "body_selection": "prompt_consistent",
+    "body_box_mode": "unambiguous_outer",
+    "unambiguous_box_rule": "Omit proposed outer box when it contains multiple detected head centers; keep positive/negative points unchanged",
+    "prompt_consistent_rule": "Require positive head center inside, all negative centers outside, mask area greater than head box area; otherwise unavailable",
+    "variants_fixed_before_run": [
+      {
+        "pose_box": "head",
+        "background": "original",
+        "flip": false
+      }
+    ],
+    "reference_assisted": false,
+    "new_blind_test": false,
+    "script_sha256": "0dd327aa297e29509af1319c6b2a3adb3fec3d23c84b75b1683b3b722c09787b"
+  },
+  "runs": [
+    {
+      "variant": "head_original_flip0",
+      "image_id": 555705,
+      "status": "complete",
+      "animal_count": 2,
+      "body": {
+        "reference_count": 2,
+        "prediction_count": 2,
+        "matched_count": 2,
+        "false_positive_count": 0,
+        "missed_reference_count": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "mean_iou_matched": 0.9115709310890114,
+        "mean_dice_matched": 0.9537368082988373,
+        "mean_iou_all_references": 0.9115709310890114,
+        "mean_dice_all_references": 0.9537368082988373,
+        "unmatched_prediction_ids": [],
+        "per_instance": [
+          {
+            "reference_id": 49839,
+            "prediction_id": "animal_1",
+            "iou": 0.9149645764244799,
+            "dice": 0.9555942576576044,
+            "status": "matched"
+          },
+          {
+            "reference_id": 49029,
+            "prediction_id": "animal_2",
+            "iou": 0.908177285753543,
+            "dice": 0.9518793589400704,
+            "status": "matched"
+          }
+        ]
+      },
+      "eye_iou": 0.7797935339308579,
+      "eye_max_error": 1.3473332153010806,
+      "distances": {
+        "total_case_count": 3,
+        "expected_count": 3,
+        "available_count": 3,
+        "unavailable_count": 0,
+        "coverage": 1.0,
+        "mae_px": 0.31851617201085247,
+        "rmse_px": 0.38828468668759913,
+        "max_absolute_error_px": 0.5784206040834761,
+        "mean_relative_error_percent": 0.4229517072955131,
+        "relative_error_count": 3,
+        "zero_reference_distance_count": 0
+      }
+    },
+    {
+      "variant": "head_original_flip0",
+      "image_id": 333772,
+      "status": "insufficient_animals",
+      "animal_count": 1,
+      "body": {
+        "reference_count": 2,
+        "prediction_count": 1,
+        "matched_count": 1,
+        "false_positive_count": 0,
+        "missed_reference_count": 1,
+        "precision": 1.0,
+        "recall": 0.5,
+        "mean_iou_matched": 0.7495320467307817,
+        "mean_dice_matched": 0.856837173267418,
+        "mean_iou_all_references": 0.37476602336539083,
+        "mean_dice_all_references": 0.428418586633709,
+        "unmatched_prediction_ids": [],
+        "per_instance": [
+          {
+            "reference_id": 273435,
+            "prediction_id": null,
+            "iou": 0.0,
+            "dice": 0.0,
+            "status": "prediction_unavailable"
+          },
+          {
+            "reference_id": 48212,
+            "prediction_id": "animal_1",
+            "iou": 0.7495320467307817,
+            "dice": 0.856837173267418,
+            "status": "matched"
+          }
+        ]
+      },
+      "eye_iou": 0.398927193828351,
+      "eye_max_error": 0.6699346015366614,
+      "distances": {
+        "total_case_count": 3,
+        "expected_count": 3,
+        "available_count": 1,
+        "unavailable_count": 2,
+        "coverage": 0.3333333333333333,
+        "mae_px": 1.0342307113919809,
+        "rmse_px": 1.0342307113919809,
+        "max_absolute_error_px": 1.0342307113919809,
+        "mean_relative_error_percent": 3.8228238704439286,
+        "relative_error_count": 1,
+        "zero_reference_distance_count": 0
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@
   var maxUploadBytes = 10 * 1024 * 1024;
   var upload = byId('image-input');
   var button = byId('analyze-button');
-  var sampleButton = byId('sample-button');
+  var sampleButtons = [];
 
   function setBadge(text, state) {
     var badge = byId('result-badge');
@@ -33,7 +33,7 @@
     }
     file = selected;
     sampleId = null;
-    sampleButton.classList.remove('selected');
+    sampleButtons.forEach(function (item) { item.classList.remove('selected'); });
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = URL.createObjectURL(file);
     byId('input-preview').src = previewUrl;
@@ -47,7 +47,7 @@
   function setBusy(value) {
     busy = value;
     button.disabled = value || (!file && !sampleId);
-    sampleButton.disabled = value;
+    sampleButtons.forEach(function (item) { item.disabled = value; });
     upload.disabled = value;
     byId('analyze-button-label').textContent = value ? '分析中，請稍候' : '開始自動量測';
     byId('busy-state').hidden = !value;
@@ -115,7 +115,7 @@
       complete: '已偵測動物的雙眼距離，以及至少一組跨動物右眼距離皆可計算。',
       insufficient_animals: '只偵測到 1 隻動物；至少需要 2 隻，無法計算跨動物右眼距離。',
       no_supported_animals: '目前沒有偵測到支援的動物，因此沒有可用的動物眼距量測。',
-      partial: '部分雙眼或跨動物右眼距離缺失，請查看下方距離明細與警示。',
+      partial: '部分量測缺失，或仍有動物輪廓／頭部候選未解決，請查看下方距離明細與警示。',
       unmeasurable: '已偵測到動物，但沒有可用的雙眼或跨動物右眼距離。'
     };
     var state = result.status;
@@ -164,18 +164,39 @@
   ['dragleave', 'drop'].forEach(function (event) { zone.addEventListener(event, function (e) { e.preventDefault(); zone.classList.remove('drag-over'); }); });
   zone.addEventListener('drop', function (e) { chooseFile(e.dataTransfer.files[0]); });
 
-  sampleButton.addEventListener('click', function () {
+  function chooseSample(sample, sampleButton) {
     if (busy) return;
-    file = null; sampleId = '555705'; upload.value = '';
+    file = null; sampleId = String(sample.id); upload.value = '';
+    sampleButtons.forEach(function (item) { item.classList.remove('selected'); });
     sampleButton.classList.add('selected');
     if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
-    byId('input-preview').src = '/api/samples/555705/image';
-    byId('input-name').textContent = 'COCO 555705 · 開發示範圖';
+    byId('input-preview').src = '/api/samples/' + encodeURIComponent(sampleId) + '/image';
+    byId('input-name').textContent = sample.label + ' · ' + sample.description;
     byId('input-preview-wrap').hidden = false;
     button.disabled = false;
     setBadge('圖片已就緒');
     message('', false);
-  });
+  }
+
+  function renderSamples(samples) {
+    var container = byId('sample-buttons');
+    container.replaceChildren();
+    sampleButtons = [];
+    samples.forEach(function (sample) {
+      var item = document.createElement('button');
+      item.className = 'sample-button'; item.type = 'button'; item.disabled = busy;
+      item.dataset.sampleId = String(sample.id);
+      var symbol = document.createElement('span'); symbol.className = 'sample-symbol'; symbol.textContent = '◫';
+      var text = document.createElement('span');
+      var title = document.createElement('strong'); title.textContent = sample.label;
+      var detail = document.createElement('small'); detail.textContent = sample.description;
+      text.appendChild(title); text.appendChild(detail);
+      var arrow = document.createElement('span'); arrow.className = 'arrow'; arrow.textContent = '↗';
+      item.appendChild(symbol); item.appendChild(text); item.appendChild(arrow);
+      item.addEventListener('click', function () { chooseSample(sample, item); });
+      sampleButtons.push(item); container.appendChild(item);
+    });
+  }
 
   button.addEventListener('click', async function () {
     if (busy || (!file && !sampleId)) return;
@@ -183,7 +204,7 @@
     try {
       var options = {method: 'POST'};
       var url;
-      if (sampleId) { url = '/api/analyze/sample/' + sampleId; }
+      if (sampleId) { url = '/api/analyze/sample/' + encodeURIComponent(sampleId); }
       else { url = '/api/analyze'; var data = new FormData(); data.append('file', file); options.body = data; }
       var response = await fetch(url, options);
       var payload = await response.json();
@@ -206,9 +227,10 @@
     byId('service-status').textContent = '服務已連線'; byId('service-status').className = 'service-state online';
   }).catch(function () { byId('service-status').textContent = '服務未連線'; byId('service-status').className = 'service-state error'; });
   fetch('/api/samples').then(function (response) { if (!response.ok) throw new Error('unavailable'); return response.json(); }).then(function (payload) {
+    renderSamples(Array.isArray(payload.samples) ? payload.samples : []);
     if (payload.limits && Number.isFinite(payload.limits.max_upload_bytes)) {
       maxUploadBytes = payload.limits.max_upload_bytes;
       byId('upload-limit-text').textContent = 'JPEG、PNG、WebP · 上限 ' + (maxUploadBytes / 1024 / 1024).toLocaleString() + ' MB';
     }
-  }).catch(function () { /* Server-side limits remain authoritative. */ });
+  }).catch(function () { byId('sample-buttons').textContent = '範例暫時無法讀取，仍可上傳圖片。'; });
 })();

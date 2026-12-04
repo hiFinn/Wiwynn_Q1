@@ -28,7 +28,7 @@ from PIL import Image, UnidentifiedImageError
 
 LOGGER = logging.getLogger(__name__)
 STATIC_ROOT = Path(__file__).parent / "static"
-SAMPLE_ID = "555705"
+SAMPLE_IDS = ("555705", "333772")
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
 Analyzer = Callable[[Image.Image, Path], dict]
@@ -213,9 +213,9 @@ def create_app(analyzer: Analyzer | None = None, settings: Settings | None = Non
         return credentials.username
 
     def sample_path(sample_id: str) -> Path:
-        if sample_id != SAMPLE_ID:
+        if sample_id not in SAMPLE_IDS:
             raise HTTPException(status_code=404, detail="Unknown development sample")
-        path = config.sample_dir / "000000555705.jpg"
+        path = config.sample_dir / f"{int(sample_id):012d}.jpg"
         if not path.is_file():
             raise HTTPException(
                 status_code=404, detail="The development sample has not been prepared"
@@ -327,10 +327,13 @@ def create_app(analyzer: Analyzer | None = None, settings: Settings | None = Non
         return {
             "samples": [
                 {
-                    "id": SAMPLE_ID,
-                    "label": "COCO 555705 · 兩隻貓",
-                    "image_url": f"/api/samples/{SAMPLE_ID}/image",
+                    "id": sample_id,
+                    "label": f"COCO {sample_id} · 兩隻貓",
+                    "description": "已知開發回歸圖 · 非盲測",
+                    "role": "known_development_regression",
+                    "image_url": f"/api/samples/{sample_id}/image",
                 }
+                for sample_id in SAMPLE_IDS
             ],
             "limits": {
                 "max_upload_bytes": config.max_upload_bytes,
@@ -357,7 +360,7 @@ def create_app(analyzer: Analyzer | None = None, settings: Settings | None = Non
     @app.post(
         "/api/analyze/sample/{sample_id}",
         tags=["Analysis"],
-        summary="Analyze the fixed development sample",
+        summary="Analyze a known development regression sample (not a blind test)",
     )
     async def analyze_sample(sample_id: str, _user: str = Depends(authenticate)) -> dict:
         path = sample_path(sample_id)

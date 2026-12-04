@@ -1,0 +1,115 @@
+{
+  "freeze_sha256": "409091b22de85e56050a76f1dd2d3b974d3e207cb581bc6e1e5482ae61ef8670",
+  "role": "fixed_body_test",
+  "image_ids": [
+    117374,
+    375493,
+    398810,
+    409867,
+    478393
+  ],
+  "acceptance": {
+    "body_non_regression_passed": true,
+    "checks": {
+      "micro_precision": true,
+      "micro_recall": true,
+      "all_reference_mean_iou": true
+    },
+    "selected_minus_baseline": {
+      "micro_precision": 0.0,
+      "micro_recall": 0.0,
+      "all_reference_mean_iou": 0.0
+    },
+    "tolerance": 1e-09,
+    "eye_generalization_verified": false
+  },
+  "candidates": {
+    "baseline_v2": {
+      "aggregate": {
+        "0.5": {
+          "matching_iou_threshold": 0.5,
+          "image_count": 5,
+          "reference_count": 11,
+          "prediction_count": 7,
+          "true_positives": 7,
+          "false_positives": 0,
+          "misses": 4,
+          "micro_precision": 1.0,
+          "micro_recall": 0.6363636363636364,
+          "all_reference_mean_iou": 0.53573102587079,
+          "all_reference_mean_dice": 0.5799740700930798,
+          "images_with_every_reference_matched": 3,
+          "images_with_exact_reference_count": 3
+        },
+        "0.1": {
+          "matching_iou_threshold": 0.1,
+          "image_count": 5,
+          "reference_count": 11,
+          "prediction_count": 7,
+          "true_positives": 7,
+          "false_positives": 0,
+          "misses": 4,
+          "micro_precision": 1.0,
+          "micro_recall": 0.6363636363636364,
+          "all_reference_mean_iou": 0.53573102587079,
+          "all_reference_mean_dice": 0.5799740700930798,
+          "images_with_every_reference_matched": 3,
+          "images_with_exact_reference_count": 3
+        }
+      },
+      "summary_sha256": "9db2286cb1ea043c58bd508efd1d672300cce84ba265e9ddfcbe5af3cce16569"
+    },
+    "selected_hybrid": {
+      "aggregate": {
+        "0.5": {
+          "matching_iou_threshold": 0.5,
+          "image_count": 5,
+          "reference_count": 11,
+          "prediction_count": 7,
+          "true_positives": 7,
+          "false_positives": 0,
+          "misses": 4,
+          "micro_precision": 1.0,
+          "micro_recall": 0.6363636363636364,
+          "all_reference_mean_iou": 0.53573102587079,
+          "all_reference_mean_dice": 0.5799740700930798,
+          "images_with_every_reference_matched": 3,
+          "images_with_exact_reference_count": 3
+        },
+        "0.1": {
+          "matching_iou_threshold": 0.1,
+          "image_count": 5,
+          "reference_count": 11,
+          "prediction_count": 7,
+          "true_positives": 7,
+          "false_positives": 0,
+          "misses": 4,
+          "micro_precision": 1.0,
+          "micro_recall": 0.6363636363636364,
+          "all_reference_mean_iou": 0.53573102587079,
+          "all_reference_mean_dice": 0.5799740700930798,
+          "images_with_every_reference_matched": 3,
+          "images_with_exact_reference_count": 3
+        }
+      },
+      "summary_sha256": "83ac1d82545c00923338239942a6e659d14e9b011117d5e3bbd4021be52571e7"
+    }
+  },
+  "known_case_evidence": {
+    "555705": {
+      "body_mean_iou": 0.9187591762911418,
+      "eye_mean_iou": 0.7797935339308579,
+      "distance_mae_px": 0.31851617201085247,
+      "distance_coverage": 1.0,
+      "role": "known_development_regression_not_new_blind_test"
+    },
+    "333772": {
+      "body_mean_iou": 0.7456986257648457,
+      "eye_mean_iou": 0.7328557652569224,
+      "distance_mae_px": 0.7138755048343887,
+      "distance_coverage": 1.0,
+      "role": "known_development_regression_not_new_blind_test"
+    }
+  },
+  "finished_at_utc": "2026-12-04T08:24:02.539568+00:00"
+}

@@ -1,0 +1,104 @@
+{
+  "image_id": 570664,
+  "prediction_masks_sha256": "002360a29dc905231f66bb329b3620e4c8db3dca5d36dd93fe9579bb74805427",
+  "prediction_json_sha256": "859d27dd6c157ee78c6b52a1c3a391bc99ff9eea131d4db071f17d1c8c80551b",
+  "inference_seconds": 1.5351193000005878,
+  "metrics": {
+    "0.5": {
+      "matching_iou_threshold": 0.5,
+      "reference_count": 2,
+      "prediction_count": 3,
+      "true_positives": 2,
+      "false_positives": 1,
+      "misses": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "all_reference_iou_sum": 1.695853081074509,
+      "all_reference_dice_sum": 1.8354042050060606,
+      "all_reference_mean_iou": 0.8479265405372545,
+      "all_reference_mean_dice": 0.9177021025030303,
+      "matching": {
+        "method": "maximum_total_iou_one_to_one",
+        "min_iou": 0.5,
+        "matches": [
+          {
+            "prediction_index": 0,
+            "reference_index": 1,
+            "iou": 0.8444670345628812
+          },
+          {
+            "prediction_index": 2,
+            "reference_index": 0,
+            "iou": 0.8513860465116279
+          }
+        ],
+        "unmatched_prediction_indices": [
+          1
+        ],
+        "unmatched_reference_indices": []
+      },
+      "per_reference": [
+        {
+          "reference_annotation_id": 49525,
+          "prediction_id": "animal_3",
+          "iou": 0.8513860465116279,
+          "dice": 0.9197282739770078
+        },
+        {
+          "reference_annotation_id": 1816483,
+          "prediction_id": "animal_1",
+          "iou": 0.8444670345628812,
+          "dice": 0.9156759310290529
+        }
+      ]
+    },
+    "0.1": {
+      "matching_iou_threshold": 0.1,
+      "reference_count": 2,
+      "prediction_count": 3,
+      "true_positives": 2,
+      "false_positives": 1,
+      "misses": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "all_reference_iou_sum": 1.695853081074509,
+      "all_reference_dice_sum": 1.8354042050060606,
+      "all_reference_mean_iou": 0.8479265405372545,
+      "all_reference_mean_dice": 0.9177021025030303,
+      "matching": {
+        "method": "maximum_total_iou_one_to_one",
+        "min_iou": 0.1,
+        "matches": [
+          {
+            "prediction_index": 0,
+            "reference_index": 1,
+            "iou": 0.8444670345628812
+          },
+          {
+            "prediction_index": 2,
+            "reference_index": 0,
+            "iou": 0.8513860465116279
+          }
+        ],
+        "unmatched_prediction_indices": [
+          1
+        ],
+        "unmatched_reference_indices": []
+      },
+      "per_reference": [
+        {
+          "reference_annotation_id": 49525,
+          "prediction_id": "animal_3",
+          "iou": 0.8513860465116279,
+          "dice": 0.9197282739770078
+        },
+        {
+          "reference_annotation_id": 1816483,
+          "prediction_id": "animal_1",
+          "iou": 0.8444670345628812,
+          "dice": 0.9156759310290529
+        }
+      ]
+    }
+  }
+}

@@ -8,6 +8,7 @@ import json
 import os
 import threading
 import time
+from copy import deepcopy
 from pathlib import Path
 
 import cv2
@@ -178,6 +179,7 @@ class AnalysisService:
         started = time.perf_counter()
         animals = self.pipeline.predict(rgb)
         inference_seconds = time.perf_counter() - started
+        instance_guidance = deepcopy(getattr(self.pipeline, "instance_guidance", None))
         measurements = measure_animals(animals)
         serial_animals, npz_masks = [], {}
         for animal in animals:
@@ -200,17 +202,21 @@ class AnalysisService:
                     Image.fromarray(eye.astype(np.uint8) * 255).save(mask_dir / f"{name}.png")
                     details["mask_path"] = f"masks/{name}.png"
                 eyes[side] = details
-            serial_animals.append(
-                {
-                    "id": animal_id,
-                    "category": animal["category"],
-                    "bbox": animal["bbox"],
-                    "score": animal["score"],
-                    "body_mask_path": f"masks/{body_name}.png",
-                    "eyes": eyes,
-                    "pose": animal["pose"],
-                }
-            )
+            serial_animal = {
+                "id": animal_id,
+                "category": animal["category"],
+                "bbox": animal["bbox"],
+                "score": animal["score"],
+                "body_mask_path": f"masks/{body_name}.png",
+                "eyes": eyes,
+                "pose": animal["pose"],
+            }
+            # Keep body geometry separate from the head/pose localization boxes.
+            # These fields are optional so historical pipelines remain valid.
+            for key in ("head_bbox", "pose_bbox", "instance_guidance"):
+                if key in animal:
+                    serial_animal[key] = deepcopy(animal[key])
+            serial_animals.append(serial_animal)
         np.savez_compressed(output_dir / "masks.npz", **npz_masks)
         render_overlay(image, animals, measurements).save(output_dir / "overlay.png")
         write_measurements_csv(output_dir / "measurements.csv", measurements)
@@ -224,7 +230,7 @@ class AnalysisService:
             "animal_count": len(animals),
             "animals": serial_animals,
             "measurements": measurements,
-            **assess_completion(measurements),
+            **assess_completion(measurements, instance_guidance=instance_guidance),
             "limitations": [
                 "Distances are 2D pixel distances between predicted eye-mask centroids, not physical or pupil distances.",
                 "Only cats with two visible, resolvable eyes are within the demonstrated scope.",
@@ -237,6 +243,8 @@ class AnalysisService:
                 "masks_npz": "masks.npz",
             },
         }
+        if instance_guidance is not None:
+            result["instance_guidance"] = instance_guidance
         (output_dir / "result.json").write_text(
             json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8"
         )

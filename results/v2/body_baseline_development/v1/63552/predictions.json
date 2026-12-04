@@ -1,0 +1,26 @@
+{
+  "image_id": 63552,
+  "image_sha256": "a3a0b0e84709ed08012ed3fa37b2d6bc0d45546560c750f8e9de921c0a2de406",
+  "image_rgb_sha256": "fecc43671431380d35489c83ce321ea818117fd290e429fa38ef498d52610135",
+  "image": {
+    "width": 640,
+    "height": 586
+  },
+  "inference_seconds": 1.3968560999992405,
+  "body_score_threshold": 0.65,
+  "body_mask_threshold": 0.5,
+  "predictions": [
+    {
+      "id": "animal_1",
+      "category": "cat",
+      "bbox_xyxy": [
+        122.05952453613281,
+        11.69277286529541,
+        565.2996215820312,
+        463.7275390625
+      ],
+      "score": 0.9913924932479858,
+      "mask_key": "animal_1"
+    }
+  ]
+}

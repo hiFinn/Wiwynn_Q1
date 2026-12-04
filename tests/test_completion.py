@@ -146,3 +146,37 @@ def test_saved_second_image_is_insufficient_despite_legacy_full_eye_coverage():
         "insufficient_animals", "no_valid_right_eye_pair",
     ]
     assert path.read_bytes() == original_bytes
+
+
+@pytest.mark.parametrize(
+    ("audit", "missing"),
+    [
+        ({"status": "unresolved", "unresolved_groups": [{"source_body_index": 2}],
+          "unmatched_heads": []}, ["unresolved_body_instances"]),
+        ({"status": "unresolved", "unresolved_groups": [],
+          "unmatched_heads": [{"head_index": 2}]}, ["unmatched_head_candidates"]),
+        ({"status": "unresolved", "unresolved_groups": [{"source_body_index": 2}],
+          "unmatched_heads": [{"head_index": 4}]},
+         ["unresolved_body_instances", "unmatched_head_candidates"]),
+        ({"status": "unresolved", "unresolved_groups": [], "unmatched_heads": []},
+         ["unresolved_body_instances"]),
+    ],
+)
+def test_two_measurable_animals_do_not_hide_unresolved_detection_evidence(audit, missing):
+    measurements = measurements_for([VISIBLE, OTHER_VISIBLE])
+    original = deepcopy(audit)
+    result = assess_completion(measurements, instance_guidance=audit)
+    assert result["status"] == "partial"
+    assert result["completion"]["requirements_met"] is False
+    assert result["completion"]["measurable_animals"] == 2
+    assert result["completion"]["available_right_eye_pairs"] == 1
+    assert result["completion"]["missing_requirements"] == missing
+    assert audit == original
+
+
+@pytest.mark.parametrize("status", ["disabled", "ok"])
+def test_resolved_or_disabled_guidance_does_not_change_legacy_completion(status):
+    measurements = measurements_for([VISIBLE, OTHER_VISIBLE])
+    audit = {"enabled": status != "disabled", "status": status,
+             "unresolved_groups": [], "unmatched_heads": []}
+    assert assess_completion(measurements, audit) == assess_completion(measurements)

@@ -74,6 +74,13 @@ def artifacts():
         ["inter_eye", "2", "2", "12", "px", "ok"],
         ["cross_animal_right_eye", "1", "2", str(math.sqrt(80)), "px", "ok"],
     ]
+    result["animals"] = [
+        {"id": row["animal_id"], "category": "cat", "eyes": {
+            side: {"status": "ok", "mask_path": f"masks/{row['animal_id']}_{side}.png",
+                   "centroid_px": list(row[f"{side}_eye_center"])}
+            for side in ("left", "right")
+        }} for row in result["measurements"]["animals"]
+    ]
     return result, rows, sample.getvalue()
 
 
@@ -130,7 +137,7 @@ def test_smoke_rejects_substituted_input_pixels(artifacts):
 def test_smoke_rejects_silent_missing_eye(artifacts):
     result, rows, image = artifacts
     result["measurements"]["animals"][0]["left_eye_center"] = None
-    with pytest.raises(AssertionError, match="Missing left_eye_center"):
+    with pytest.raises(AssertionError, match="centroid|Missing left_eye_center"):
         smoke.check_measurements(result, encode_csv(rows), image)
 
 
@@ -161,7 +168,7 @@ def test_smoke_credentials_are_limited_to_loopback(url):
         smoke.SmokeClient(url, "test", "test", 1)
 
 
-def test_smoke_traverses_authenticated_api_and_only_fixed_development_image(artifacts):
+def test_smoke_traverses_authenticated_api_and_both_known_regressions(artifacts):
     result, rows, sample = artifacts
     paths = {
         "overlay_url": "/api/results/test/overlay.png",
@@ -181,7 +188,10 @@ def test_smoke_traverses_authenticated_api_and_only_fixed_development_image(arti
             response = {
                 "/": b"<html>interface</html>",
                 "/openapi.json": b'{"openapi":"3.1.0"}',
-                "/api/samples": b'{"samples":[{"id":"555705"}]}',
+                "/api/samples": json.dumps({"samples": [
+                    {"id": sample_id, "role": "known_development_regression"}
+                    for sample_id in smoke.SAMPLE_IDS
+                ]}).encode(),
                 "/api/samples/555705/image": sample,
                 "/api/analyze/sample/555705": json.dumps(
                     {"result": copy.deepcopy(result), "artifacts": paths}
@@ -191,14 +201,35 @@ def test_smoke_traverses_authenticated_api_and_only_fixed_development_image(arti
                 paths["overlay_url"]: sample,
                 "/health": b'{"inference_initialized":true,"busy":false}',
             }
+            response["/api/samples/333772/image"] = sample
+            response["/api/analyze/sample/333772"] = response["/api/analyze/sample/555705"]
             return response[path]
 
-    assert smoke.run_smoke(Client())["status"] == "ok"
+    report = smoke.run_smoke(Client())
+    assert report["status"] == "ok"
+    assert report["samples"] == [
+        {"sample_id": sample_id, "animals": 2, "eyes": 4, "measurements": 3}
+        for sample_id in smoke.SAMPLE_IDS
+    ]
     assert [(path, method) for path, method, _ in recorded if method == "POST"] == [
         ("/api/analyze/sample/555705", "POST"),
+        ("/api/analyze/sample/333772", "POST"),
     ]
     assert any(options.get("token") for _, _, options in recorded)
     assert any(
         path == paths["result_url"] and options.get("auth") is False
         for path, _, options in recorded
     )
+
+
+@pytest.mark.parametrize("field", ["mask", "guidance", "extra_animal"])
+def test_smoke_rejects_missing_eye_masks_unresolved_instances_or_extra_animals(artifacts, field):
+    result, rows, sample = artifacts
+    if field == "mask":
+        result["animals"][0]["eyes"]["left"]["mask_path"] = None
+    elif field == "guidance":
+        result["instance_guidance"] = {"status": "unresolved", "unmatched_heads": [2]}
+    else:
+        result["measurements"]["animals"].append(copy.deepcopy(result["measurements"]["animals"][0]))
+    with pytest.raises(AssertionError):
+        smoke.check_measurements(result, encode_csv(rows), sample)

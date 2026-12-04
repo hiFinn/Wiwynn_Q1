@@ -48,10 +48,10 @@ jobs:
         run: node --test tests/test_ui.cjs
 
   docker:
-    name: Docker CPU development-image inference
+    name: Docker CPU known-case inference
     needs: unit
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 50
     env:
       # Temporary credentials for a container listening on the runner's loopback only.
       APP_USERNAME: ci-smoke
@@ -68,7 +68,7 @@ jobs:
         with:
           path: models
           key: official-models-${{ hashFiles('configs/models.json') }}
-      - name: Download or verify all official weights
+      - name: Download or verify configured official weights
         run: python scripts/download_models.py
       - uses: docker/setup-buildx-action@v3
       - name: Build the production CPU image
@@ -88,9 +88,9 @@ jobs:
             --env DEVICE=cpu --env OMP_NUM_THREADS=2 --env MKL_NUM_THREADS=2 \
             --volume "$GITHUB_WORKSPACE/models:/app/models:ro" \
             animal-eye-metrology:ci
-      - name: Health, authentication, and real development-image inference
-        timeout-minutes: 12
-        run: docker exec metrology-ci python scripts/ci_smoke.py --timeout 600
+      - name: Health, authentication, and both known regression images
+        timeout-minutes: 20
+        run: docker exec metrology-ci python scripts/ci_smoke.py --timeout 900
       - name: Container diagnostics
         if: always()
         run: docker logs metrology-ci

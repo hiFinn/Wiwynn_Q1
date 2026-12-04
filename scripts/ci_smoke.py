@@ -1,4 +1,4 @@
-"""Smoke-test a running API using only the fixed COCO development image.
+"""Smoke-test a running API using two known COCO development regressions.
 
 This checks packaging and inference availability, not scientific accuracy or
 held-out performance. No reference masks, keypoints, or distance labels are read.
@@ -22,6 +22,8 @@ import urllib.request
 from itertools import combinations
 
 from PIL import Image
+
+SAMPLE_IDS = ("555705", "333772")
 
 
 def require(condition: bool, message: str) -> None:
@@ -51,7 +53,10 @@ def check_measurements(result: dict, csv_payload: bytes, sample: bytes) -> dict:
     require(measurements["coordinate_space"] == "original_image_pixels", "Wrong coordinates")
     require(measurements["calibration"] is None, "Uncalibrated sample must use pixels")
     animals = {row["animal_id"]: row for row in measurements["animals"]}
-    require(len(animals) >= 2, "Development image needs at least two detected animals")
+    require(
+        len(animals) == len(measurements["animals"]) == 2,
+        "Each known regression image must produce exactly two distinct animals",
+    )
     require(result["animal_count"] == len(animals), "Animal count is inconsistent")
     require(result["status"] == "complete", "The development sample must be complete")
     completion = result["completion"]
@@ -68,8 +73,25 @@ def check_measurements(result: dict, csv_payload: bytes, sample: bytes) -> dict:
         and completion["accuracy_verified"] is False,
         "Completeness must not claim verified accuracy",
     )
+    guidance = result.get("instance_guidance", {})
+    require(
+        guidance.get("status") != "unresolved"
+        and not guidance.get("unresolved_groups") and not guidance.get("unmatched_heads"),
+        "Unresolved instance guidance cannot be a complete result",
+    )
+    segmented = {row["id"]: row for row in result["animals"]}
+    require(len(result["animals"]) == 2 and set(segmented) == set(animals),
+            "Segmented animal identities differ from measurement identities")
     expected = {}
     for animal_id, animal in animals.items():
+        prediction = segmented[animal_id]
+        require(prediction["category"] == "cat", "Regression animals must be cats")
+        for side in ("left", "right"):
+            eye = prediction["eyes"][side]
+            require(eye.get("status") == "ok" and bool(eye.get("mask_path")),
+                    "All four eyes must have segmented mask artifacts")
+            require(eye.get("centroid_px") == animal[f"{side}_eye_center"],
+                    "Eye-mask centroid differs from measurement endpoint")
         for key in ("left_eye_center", "right_eye_center"):
             point = animal[key]
             require(point is not None and len(point) == 2, f"Missing {key}")
@@ -163,33 +185,40 @@ def run_smoke(client: SmokeClient) -> dict:
     require(b"html" in client.request("/").lower(), "Web UI is missing from the wheel")
     require("openapi" in strict_json(client.request("/openapi.json")), "OpenAPI is unavailable")
     samples = strict_json(client.request("/api/samples"))["samples"]
-    require([sample["id"] for sample in samples] == ["555705"], "Unexpected exposed sample")
-    sample = client.request("/api/samples/555705/image")
-    print("Running real model inference on development image 555705...", flush=True)
-    response = strict_json(client.request("/api/analyze/sample/555705", method="POST"))
-    result, artifacts = response["result"], response["artifacts"]
-    persisted = strict_json(client.request(artifacts["result_url"]))
-    require(persisted == result, "Downloaded JSON differs from the analysis response")
-    csv_payload = client.request(artifacts["csv_url"])
-    summary = check_measurements(result, csv_payload, sample)
-    overlay = client.request(artifacts["overlay_url"])
-    with Image.open(io.BytesIO(overlay)) as image:
-        require(image.format == "PNG", "Overlay must be a PNG")
-        require(
-            image.size == (result["image"]["width"], result["image"]["height"]),
-            "Overlay changed original-image dimensions",
-        )
-        image.load()
-    client.request(artifacts["result_url"], auth=False, expected=401)
+    require(tuple(sample["id"] for sample in samples) == SAMPLE_IDS, "Unexpected exposed samples")
+    summaries = []
+    for sample_info in samples:
+        sample_id = sample_info["id"]
+        require(sample_info.get("role") == "known_development_regression",
+                "Known development samples must not be presented as blind tests")
+        sample = client.request(f"/api/samples/{sample_id}/image")
+        print(f"Running real inference on known development regression {sample_id}...", flush=True)
+        response = strict_json(client.request(f"/api/analyze/sample/{sample_id}", method="POST"))
+        result, artifacts = response["result"], response["artifacts"]
+        persisted = strict_json(client.request(artifacts["result_url"]))
+        require(persisted == result, "Downloaded JSON differs from the analysis response")
+        csv_payload = client.request(artifacts["csv_url"])
+        summary = check_measurements(result, csv_payload, sample)
+        overlay = client.request(artifacts["overlay_url"])
+        with Image.open(io.BytesIO(overlay)) as image:
+            require(image.format == "PNG", "Overlay must be a PNG")
+            require(
+                image.size == (result["image"]["width"], result["image"]["height"]),
+                "Overlay changed original-image dimensions",
+            )
+            image.load()
+        for path in artifacts.values():
+            client.request(path, auth=False, expected=401)
+        summaries.append({"sample_id": sample_id, **summary})
     health = strict_json(client.request("/health", auth=False))
     require(health["inference_initialized"] and not health["busy"], "Inference did not finish")
-    return {"status": "ok", "sample_id": "555705", **summary}
+    return {"status": "ok", "role": "known_development_regression", "samples": summaries}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
-    parser.add_argument("--timeout", type=float, default=600)
+    parser.add_argument("--timeout", type=float, default=1200)
     args = parser.parse_args()
     client = SmokeClient(
         args.base_url, os.environ["APP_USERNAME"], os.environ["APP_PASSWORD"], args.timeout

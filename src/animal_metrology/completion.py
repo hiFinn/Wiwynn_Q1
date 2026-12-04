@@ -27,7 +27,10 @@ def _valid_center(point: Any) -> bool:
     )
 
 
-def assess_completion(measurements: Mapping[str, Any]) -> dict:
+def assess_completion(
+    measurements: Mapping[str, Any],
+    instance_guidance: Mapping[str, Any] | None = None,
+) -> dict:
     """Return schema 1.1 status, completion metadata, and Chinese warnings.
 
     Input is the measurement dictionary produced by ``measure_animals``. Inspect
@@ -35,6 +38,9 @@ def assess_completion(measurements: Mapping[str, Any]) -> dict:
     nonnegative distance (including zero) and valid endpoints are required.
     Completion describes only detected instances; it never verifies accuracy
     or establishes that every animal in the original image was detected.
+    Optional head-guidance diagnostics can expose unresolved instances beyond
+    the returned measurement rows. Such evidence must also prevent completion.
+    Legacy pipelines without these diagnostics retain their original behavior.
     """
     animals = measurements["animals"]
     by_id = {animal["animal_id"]: animal for animal in animals}
@@ -76,6 +82,23 @@ def assess_completion(measurements: Mapping[str, Any]) -> dict:
     if available_pairs < 1:
         missing.append("no_valid_right_eye_pair")
         warnings.append("目前沒有有效的跨動物右眼距離；至少需要 1 對。")
+    if instance_guidance is not None:
+        unresolved = instance_guidance.get("unresolved_groups", [])
+        unmatched = instance_guidance.get("unmatched_heads", [])
+        if unresolved or (
+            instance_guidance.get("status") == "unresolved" and not unmatched
+        ):
+            missing.append("unresolved_body_instances")
+            warnings.append(
+                "頭部引導仍有未解決的動物實例分割；可能有多隻動物共用輪廓，"
+                "即使其他動物量測齊全，也不能判定完成。"
+            )
+        if unmatched:
+            missing.append("unmatched_head_candidates")
+            warnings.append(
+                f"有 {len(unmatched)} 個頭部候選未能對應有效的動物輪廓，可能有漏檢或誤檢；"
+                "需要解決這些候選後才能判定完成。"
+            )
     warnings.extend(
         [
             "完成狀態僅表示已偵測動物的必要量測項目齊全，不代表分割或量測準確；本次分析未驗證準確度。",

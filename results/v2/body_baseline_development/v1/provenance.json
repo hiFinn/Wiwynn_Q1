@@ -1,0 +1,56 @@
+{
+  "candidate": "v1",
+  "body_architecture": "maskrcnn_resnet50_fpn",
+  "body_description": "Torchvision Mask R-CNN ResNet50-FPN / COCO_V1",
+  "weights_file": "maskrcnn_resnet50_fpn_coco.pth",
+  "weights_sha256": "bf2d0c1efbc936eeee2bc95a48e80ebc86b891f61b0106485937fc29f9315fc0",
+  "weights_source": {
+    "name": "maskrcnn_resnet50_fpn_coco",
+    "path": "maskrcnn_resnet50_fpn_coco.pth",
+    "url": "https://download.pytorch.org/models/maskrcnn_resnet50_fpn_coco-bf2d0c1e.pth",
+    "sha256_prefix": "bf2d0c1e",
+    "source": "https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.detection.maskrcnn_resnet50_fpn.html",
+    "sha256": "bf2d0c1efbc936eeee2bc95a48e80ebc86b891f61b0106485937fc29f9315fc0"
+  },
+  "model_manifest_sha256": "bc6cea68a2461c8bd2bb5a258f468cd27a8a4c737b4fb5c7df536ea9c58f7b38",
+  "input_config_sha256": "d22522d4453e979884f7d05e8837d6ea45f697aa312f9a687b1d0c4b76cdfcfa",
+  "effective_config_sha256": "05b9f55cb0442ac1f9496f87ecb797015a7e4caa1ce3dfb17edc6f8fc07ba924",
+  "manifest_sha256": "a65c65c2da7ac9b9b8b3ea86d47996193db0b81e6fa952ac19090ea9aa47d56a",
+  "selection_sha256": "5595d200a7a77bba367497fd53ec2b63c68e1c1b59e7df9c2a122946ea98c33f",
+  "body_annotations_sha256": "998ece2fec822573782175ffcee78d3f05a44a179628f1fc0f844219c039072f",
+  "source_sha256": {
+    "scripts/experiments/evaluate_body_candidates.py": "6769d709eff6be4f4d21859e650114d49e6dc7431d5ce47ce78375484e27de72",
+    "src/animal_metrology/pipeline.py": "cfdb362bd116e77a764007dca413443c8455688501c6d7c1de3d19f89dfe3516",
+    "src/animal_metrology/geometry.py": "36b54fab7e4d1f53bd1f0c95aa1adb684cd985594daec956ba31cab7a053bbc4",
+    "src/animal_metrology/evaluation.py": "59c3f3ac7c3bbb3e9b9c08dc4737800bff0e3d7c220886a027f6d8c1d4161c9d",
+    "src/animal_metrology/reference.py": "27b644bdc36c398665d7d65b9b2928c1dd0d80bd4a4601ae97287e015ce19840"
+  },
+  "runtime": {
+    "python": "3.12.13",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 4
+  },
+  "split": "development_body",
+  "image_ids": [
+    39769,
+    49810,
+    63552,
+    77396,
+    187236,
+    402473,
+    411665,
+    413395,
+    551815,
+    570664
+  ],
+  "fixed_body_test_used": false,
+  "model_inputs": "image RGB pixels only",
+  "reference_use": "Post-inference evaluation only; official cat body polygons, no eye references",
+  "primary_matching_iou": 0.5,
+  "supplementary_matching_iou": 0.1,
+  "official_coco_ap": false,
+  "started_at_utc": "2026-12-04T07:49:24.735592+00:00"
+}
